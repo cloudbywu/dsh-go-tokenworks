@@ -42,19 +42,21 @@
 | --- | --- |
 | `dsh-go-1.9.2-arm64-remote-session-source.apk` | 带「远程会话来源」的 dsh-go 1.9.2 补丁 APK，**已内置 dsh-go-tokenworks 0.1.0 插件**（Android arm64，debug 签名） |
 | `dsh-go-tokenworks-0.1.0.tgz` | 独立插件包，用于官方 dsh-go 或手动安装 |
-| `0001-remote-session-source.patch` / `dsh-go.lock.json` | 对 dsh-go v1.9.2 的差量 + 锁文件（也可从源码自行编译） |
+| `0001-remote-session-source.patch` / `0002-ustc-onboarding.patch` / `dsh-go.lock.json` | 对 dsh-go v1.9.2 的远程会话来源差量、首启页差量与锁文件 |
 
 ### 1. 推荐：直接安装自带插件的补丁 APK
 
 Release 的 `dsh-go-1.9.2-arm64-remote-session-source.apk` 已自带 `dsh-go-tokenworks 0.1.0`：
 它位于内置 rootfs 的 `/opt/dsh/node_modules/dsh-go-tokenworks`，启动时自动加入 web profile 的
 `dsh.profile.bundles` 与 `dependencies`，**不需要再「从本地导入」tgz**。它同时带有 dsh-go 1.9.2
-的「远程会话来源」补丁（versionCode `1797263001`）。
+的「远程会话来源」补丁（versionCode `1797263003`）。
 
 - 平板上若已装官方 dsh-go：签名不同无法覆盖，需先卸载（会清空 App 数据，需要重新登录）。
 - 旧版同签名自建 APK 可直接覆盖；runtimeVersion 已提升为 `…-tw1`，启动后会自动升级 runtime。
 - 验证：设置 → 诊断 → 运行环境 的「内置版本 / 已安装版本」都以 `-tw1` 结尾；
   设置 → 插件 → 已安装 中应看到「词元工坊 0.1.0」，输入框上方出现「词元工坊」胶囊和状态条。
+
+首次启动第 5 步已改为 **「连接中国科大 · 词元计划」**：主按钮「用科大统一身份认证登录」打开内置词元工坊的 OIDC 设备码登录；登录成功后还会询问 **「登录 ustc-iwan 吗？」**，可直接选择「登录 ustc-iwan」（继续走学校 iWAN 授权）或「暂不，进入 DSH Go」。
 
 ### 2. 手动安装插件（可选）
 
@@ -69,18 +71,19 @@ Release 的 `dsh-go-1.9.2-arm64-remote-session-source.apk` 已自带 `dsh-go-tok
 
 #### 从源码构建（可选）
 
-`dsh-go-patch/` 里是对 dsh-go v1.9.2 的远程会话来源差量；连插件一起内置的构建细节见
+`dsh-go-patch/` 里是对 dsh-go v1.9.2 的远程会话来源差量（0001）和科大统一身份认证首启页改动（0002）；连插件一起内置的构建细节见
 [dsh-go-patch/README.md](dsh-go-patch/README.md)。
 
 ```sh
 git clone https://github.com/ccch1mneyyy/dsh-go && cd dsh-go
 git checkout a043d6df6afbe773ac643c2e166096b5beec5675
 git apply <本仓库>/dsh-go-patch/0001-remote-session-source.patch
+git apply <本仓库>/dsh-go-patch/0002-ustc-onboarding.patch
 cd app
 flutter pub get
 flutter build apk --release --flavor arm64 --target-platform android-arm64 \
-  --build-name 1.9.2 --build-number 1797263001 \
-  --dart-define=DSH_APP_VERSION=1.9.2+1797263001 \
+  --build-name 1.9.2 --build-number 1797263003 \
+  --dart-define=DSH_APP_VERSION=1.9.2+1797263003 \
   --dart-define-from-file=../tooling/star-prompt-on.json
 ```
 

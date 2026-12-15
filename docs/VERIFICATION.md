@@ -13,6 +13,20 @@
   `dsh.profile.bundles` 和 `dependencies` 自动含 `dsh-go-tokenworks`；`loadProfileDirectory`
   返回该层且 `skippedBundles=[]`。
 
+## 首启 USTC 身份认证 + ustc-iwan 选择 → 真实模型成功回复（2026-12-15 晚）
+
+- 有效 APK：versionCode `1797263003`（sha256 `473b66f5…`，0002 补丁）。
+- 清空 app data 重新走首启 5 步：第 5 步显示 **「连接中国科大 · 词元计划」**；主按钮「用科大统一身份认证登录」→
+  打开内置词元工坊 tw-main 面板 →「开始登录」→ 显示 OIDC 设备码 →「打开登录页」→ 浏览器「确认设备授权」→
+  「批准」→ 回 App：词元工坊显示 5 个模型（默认 V4.1 Flash · 线路 1）。
+- 从面板返回后出现新页面 **「登录 ustc-iwan 吗？」**：`登录 ustc-iwan` / `暂不，进入 DSH Go` 两个按钮。
+  点「登录 ustc-iwan」→ 词元工坊 →「开始 iWAN 登录」→ 浏览器 iWAN 授权 → 「使用以下账号继续」→
+  「请点击下方按钮打开应用」→ 长按复制链接地址 → 回面板粘贴 →「提交 iWAN 回调链接」→
+  「iWAN 登录状态：done」/「校园网代理：… iWAN 已连接」。返回后 onboarding 结束，进入主页。
+- 模型调用（iWAN 已连接）：V4.1 Flash · 线路 1，思考深度中，发送 "Say hi in one short sentence." →
+  **4.1 秒，1 步，16.8K tokens；回复 "Hi! How can I help you today?"，本轮已完成**。
+  反例：同一账号在 iWAN 未连接时发送该消息会「请求失败，正在重试（1/5）」；配置 iWAN 成功后重试成功。
+
 ## 自动测试
 
 `node --test test/*.test.mjs` — 14 项全过。

@@ -1,0 +1,521 @@
+diff --git a/app/lib/l10n/app_en.arb b/app/lib/l10n/app_en.arb
+index 385e3c4..7f688b9 100644
+--- a/app/lib/l10n/app_en.arb
++++ b/app/lib/l10n/app_en.arb
+@@ -6747,10 +6747,10 @@
+   "shellShow": "Show",
+   "shellApiKeyEncrypted": "Encrypted on this phone",
+   "shellGetApiKey": "Get API key",
+-  "shellConnectDeepSeek": "Connect DeepSeek",
+-  "shellConnectDeepSeekMessage": "Sign in to DeepSeek to start. No API key needed.",
++  "shellConnectDeepSeek": "Connect USTC · Token Plan",
++  "shellConnectDeepSeekMessage": "Sign in with USTC unified identity to use the Token Plan models",
+   "shellAccountSignInUnsupported": "This engine doesn’t support account sign-in",
+-  "shellSignInDeepSeek": "Sign in with DeepSeek",
++  "shellSignInDeepSeek": "Sign in with USTC identity",
+   "shellUseApiKey": "Use API key",
+   "shellOtherProviders": "Other providers",
+   "shellOnboardingStep": "Step {step} of {steps}",
+@@ -10187,5 +10187,25 @@
+   "workspaceRecoveryUnavailable": "Index recovery isn’t supported in this version. Check the local engine or update the app.",
+   "workspaceRecoveryRestartIncomplete": "Mode switched, but the engine hasn’t finished stopping yet. Wait for it to stop, then start it again.",
+   "workspaceRecoverySaveFailed": "Couldn’t save index mode; engine wasn’t restarted. Check engine status and logs.",
+-  "workspaceRecoveryFailed": "Operation didn’t finish. Check engine status and logs; this page reflects the active mode."
++  "workspaceRecoveryFailed": "Operation didn’t finish. Check engine status and logs; this page reflects the active mode.",
++  "shellConnectUstcFactIdentity": "USTC unified identity · OIDC device code · no API key",
++  "shellConnectUstcPreparing": "Opening TokenWorks…",
++  "@shellConnectUstcFactIdentity": {
++    "description": "Onboarding fact: USTC unified identity sign-in method"
++  },
++  "@shellConnectUstcPreparing": {
++    "description": "Onboarding: opening the embedded TokenWorks login panel"
++  },
++  "shellConnectUstcUnavailable": "The TokenWorks plugin is not ready yet. Please try again shortly.",
++  "@shellConnectUstcUnavailable": {
++    "description": "Onboarding: the bundled TokenWorks plugin has not appeared yet"
++  },
++  "shellUstcIwanTitle": "Log in to ustc-iwan?",
++  "shellUstcIwanMessage": "Outside the campus network, the university model gateway needs ustc-iwan.",
++  "shellUstcIwanFactAccount": "iWAN sign-in also uses USTC unified identity",
++  "shellUstcIwanFactOptional": "On the campus network, or without university models for now, you can skip this",
++  "shellUstcIwanFactLater": "You can also sign in later from All features → TokenWorks",
++  "shellUstcIwanLogin": "Log in to ustc-iwan",
++  "shellUstcIwanSkip": "Not now — enter DSH Go",
++  "shellUstcIwanHint": "Next: in the TokenWorks panel, scroll down and tap “Start iWAN sign-in”"
+ }
+diff --git a/app/lib/l10n/app_zh.arb b/app/lib/l10n/app_zh.arb
+index 46290c7..2d33244 100644
+--- a/app/lib/l10n/app_zh.arb
++++ b/app/lib/l10n/app_zh.arb
+@@ -13144,10 +13144,10 @@
+   "shellShow": "显示",
+   "shellApiKeyEncrypted": "加密保存在本机",
+   "shellGetApiKey": "获取 API Key",
+-  "shellConnectDeepSeek": "连接 DeepSeek",
+-  "shellConnectDeepSeekMessage": "登录 DeepSeek 账号即可开始，无需 API Key",
++  "shellConnectDeepSeek": "连接中国科大 · 词元计划",
++  "shellConnectDeepSeekMessage": "用科大统一身份认证登录，即可使用词元计划的大模型",
+   "shellAccountSignInUnsupported": "当前引擎不支持账号登录",
+-  "shellSignInDeepSeek": "用 DeepSeek 账号登录",
++  "shellSignInDeepSeek": "用科大统一身份认证登录",
+   "shellUseApiKey": "使用 API Key",
+   "shellOtherProviders": "其他模型渠道",
+   "shellOnboardingStep": "第 {step} 步，共 {steps} 步",
+@@ -20970,5 +20970,25 @@
+   "workspaceRecoveryUnavailable": "当前版本不支持索引救援，请检查引擎状态或更新 App。",
+   "workspaceRecoveryRestartIncomplete": "模式已切，但还没确认旧引擎停稳，暂未重启。请等它停完再手动启动。",
+   "workspaceRecoverySaveFailed": "保存索引模式失败，未重启引擎。请看引擎状态和日志。",
+-  "workspaceRecoveryFailed": "操作未完成，请查看引擎状态和日志；当前模式以本页为准。"
++  "workspaceRecoveryFailed": "操作未完成，请查看引擎状态和日志；当前模式以本页为准。",
++  "shellConnectUstcFactIdentity": "科大统一身份认证 · OIDC 设备码，无需 API Key",
++  "shellConnectUstcPreparing": "正在打开词元工坊…",
++  "@shellConnectUstcFactIdentity": {
++    "description": "Onboarding fact: USTC unified identity sign-in method"
++  },
++  "@shellConnectUstcPreparing": {
++    "description": "Onboarding: opening the embedded TokenWorks login panel"
++  },
++  "shellConnectUstcUnavailable": "词元工坊插件还没有准备好，请稍后重试。",
++  "@shellConnectUstcUnavailable": {
++    "description": "Onboarding: the bundled TokenWorks plugin has not appeared yet"
++  },
++  "shellUstcIwanTitle": "登录 ustc-iwan 吗？",
++  "shellUstcIwanMessage": "在校园网外使用学校模型时，需要通过 ustc-iwan 访问校园网关。",
++  "shellUstcIwanFactAccount": "iWAN 登录同样采用学校统一身份认证",
++  "shellUstcIwanFactOptional": "只在校内使用，或暂时不用学校模型，可以跳过",
++  "shellUstcIwanFactLater": "以后也能在「全部功能 → 词元工坊」里登录 iWAN",
++  "shellUstcIwanLogin": "登录 ustc-iwan",
++  "shellUstcIwanSkip": "暂不，进入 DSH Go",
++  "shellUstcIwanHint": "下一步：在词元工坊面板里向下滑，点「开始 iWAN 登录」"
+ }
+diff --git a/app/lib/l10n/gen/app_localizations.dart b/app/lib/l10n/gen/app_localizations.dart
+index 56bb057..ce148db 100644
+--- a/app/lib/l10n/gen/app_localizations.dart
++++ b/app/lib/l10n/gen/app_localizations.dart
+@@ -40599,13 +40599,13 @@ abstract class L10n {
+   /// No description provided for @shellConnectDeepSeek.
+   ///
+   /// In zh, this message translates to:
+-  /// **'连接 DeepSeek'**
++  /// **'连接中国科大 · 词元计划'**
+   String get shellConnectDeepSeek;
+ 
+   /// No description provided for @shellConnectDeepSeekMessage.
+   ///
+   /// In zh, this message translates to:
+-  /// **'登录 DeepSeek 账号即可开始，无需 API Key'**
++  /// **'用科大统一身份认证登录，即可使用词元计划的大模型'**
+   String get shellConnectDeepSeekMessage;
+ 
+   /// No description provided for @shellAccountSignInUnsupported.
+@@ -40617,7 +40617,7 @@ abstract class L10n {
+   /// No description provided for @shellSignInDeepSeek.
+   ///
+   /// In zh, this message translates to:
+-  /// **'用 DeepSeek 账号登录'**
++  /// **'用科大统一身份认证登录'**
+   String get shellSignInDeepSeek;
+ 
+   /// No description provided for @shellUseApiKey.
+@@ -61249,6 +61249,72 @@ abstract class L10n {
+   /// In zh, this message translates to:
+   /// **'操作未完成，请查看引擎状态和日志；当前模式以本页为准。'**
+   String get workspaceRecoveryFailed;
++
++  /// Onboarding fact: USTC unified identity sign-in method
++  ///
++  /// In zh, this message translates to:
++  /// **'科大统一身份认证 · OIDC 设备码，无需 API Key'**
++  String get shellConnectUstcFactIdentity;
++
++  /// Onboarding: opening the embedded TokenWorks login panel
++  ///
++  /// In zh, this message translates to:
++  /// **'正在打开词元工坊…'**
++  String get shellConnectUstcPreparing;
++
++  /// Onboarding: the bundled TokenWorks plugin has not appeared yet
++  ///
++  /// In zh, this message translates to:
++  /// **'词元工坊插件还没有准备好，请稍后重试。'**
++  String get shellConnectUstcUnavailable;
++
++  /// No description provided for @shellUstcIwanTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'登录 ustc-iwan 吗？'**
++  String get shellUstcIwanTitle;
++
++  /// No description provided for @shellUstcIwanMessage.
++  ///
++  /// In zh, this message translates to:
++  /// **'在校园网外使用学校模型时，需要通过 ustc-iwan 访问校园网关。'**
++  String get shellUstcIwanMessage;
++
++  /// No description provided for @shellUstcIwanFactAccount.
++  ///
++  /// In zh, this message translates to:
++  /// **'iWAN 登录同样采用学校统一身份认证'**
++  String get shellUstcIwanFactAccount;
++
++  /// No description provided for @shellUstcIwanFactOptional.
++  ///
++  /// In zh, this message translates to:
++  /// **'只在校内使用，或暂时不用学校模型，可以跳过'**
++  String get shellUstcIwanFactOptional;
++
++  /// No description provided for @shellUstcIwanFactLater.
++  ///
++  /// In zh, this message translates to:
++  /// **'以后也能在「全部功能 → 词元工坊」里登录 iWAN'**
++  String get shellUstcIwanFactLater;
++
++  /// No description provided for @shellUstcIwanLogin.
++  ///
++  /// In zh, this message translates to:
++  /// **'登录 ustc-iwan'**
++  String get shellUstcIwanLogin;
++
++  /// No description provided for @shellUstcIwanSkip.
++  ///
++  /// In zh, this message translates to:
++  /// **'暂不，进入 DSH Go'**
++  String get shellUstcIwanSkip;
++
++  /// No description provided for @shellUstcIwanHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'下一步：在词元工坊面板里向下滑，点「开始 iWAN 登录」'**
++  String get shellUstcIwanHint;
+ }
+ 
+ class _L10nDelegate extends LocalizationsDelegate<L10n> {
+diff --git a/app/lib/l10n/gen/app_localizations_en.dart b/app/lib/l10n/gen/app_localizations_en.dart
+index f711131..f86fa74 100644
+--- a/app/lib/l10n/gen/app_localizations_en.dart
++++ b/app/lib/l10n/gen/app_localizations_en.dart
+@@ -23222,16 +23222,16 @@ class L10nEn extends L10n {
+   String get shellGetApiKey => 'Get API key';
+ 
+   @override
+-  String get shellConnectDeepSeek => 'Connect DeepSeek';
++  String get shellConnectDeepSeek => 'Connect USTC · Token Plan';
+ 
+   @override
+-  String get shellConnectDeepSeekMessage => 'Sign in to DeepSeek to start. No API key needed.';
++  String get shellConnectDeepSeekMessage => 'Sign in with USTC unified identity to use the Token Plan models';
+ 
+   @override
+   String get shellAccountSignInUnsupported => 'This engine doesn’t support account sign-in';
+ 
+   @override
+-  String get shellSignInDeepSeek => 'Sign in with DeepSeek';
++  String get shellSignInDeepSeek => 'Sign in with USTC identity';
+ 
+   @override
+   String get shellUseApiKey => 'Use API key';
+@@ -35301,4 +35301,38 @@ class L10nEn extends L10n {
+   @override
+   String get workspaceRecoveryFailed =>
+       'Operation didn’t finish. Check engine status and logs; this page reflects the active mode.';
++
++  @override
++  String get shellConnectUstcFactIdentity => 'USTC unified identity · OIDC device code · no API key';
++
++  @override
++  String get shellConnectUstcPreparing => 'Opening TokenWorks…';
++
++  @override
++  String get shellConnectUstcUnavailable => 'The TokenWorks plugin is not ready yet. Please try again shortly.';
++
++  @override
++  String get shellUstcIwanTitle => 'Log in to ustc-iwan?';
++
++  @override
++  String get shellUstcIwanMessage => 'Outside the campus network, the university model gateway needs ustc-iwan.';
++
++  @override
++  String get shellUstcIwanFactAccount => 'iWAN sign-in also uses USTC unified identity';
++
++  @override
++  String get shellUstcIwanFactOptional =>
++      'On the campus network, or without university models for now, you can skip this';
++
++  @override
++  String get shellUstcIwanFactLater => 'You can also sign in later from All features → TokenWorks';
++
++  @override
++  String get shellUstcIwanLogin => 'Log in to ustc-iwan';
++
++  @override
++  String get shellUstcIwanSkip => 'Not now — enter DSH Go';
++
++  @override
++  String get shellUstcIwanHint => 'Next: in the TokenWorks panel, scroll down and tap “Start iWAN sign-in”';
+ }
+diff --git a/app/lib/l10n/gen/app_localizations_zh.dart b/app/lib/l10n/gen/app_localizations_zh.dart
+index b73b6fa..69bad94 100644
+--- a/app/lib/l10n/gen/app_localizations_zh.dart
++++ b/app/lib/l10n/gen/app_localizations_zh.dart
+@@ -22063,16 +22063,16 @@ class L10nZh extends L10n {
+   String get shellGetApiKey => '获取 API Key';
+ 
+   @override
+-  String get shellConnectDeepSeek => '连接 DeepSeek';
++  String get shellConnectDeepSeek => '连接中国科大 · 词元计划';
+ 
+   @override
+-  String get shellConnectDeepSeekMessage => '登录 DeepSeek 账号即可开始，无需 API Key';
++  String get shellConnectDeepSeekMessage => '用科大统一身份认证登录，即可使用词元计划的大模型';
+ 
+   @override
+   String get shellAccountSignInUnsupported => '当前引擎不支持账号登录';
+ 
+   @override
+-  String get shellSignInDeepSeek => '用 DeepSeek 账号登录';
++  String get shellSignInDeepSeek => '用科大统一身份认证登录';
+ 
+   @override
+   String get shellUseApiKey => '使用 API Key';
+@@ -33557,4 +33557,37 @@ class L10nZh extends L10n {
+ 
+   @override
+   String get workspaceRecoveryFailed => '操作未完成，请查看引擎状态和日志；当前模式以本页为准。';
++
++  @override
++  String get shellConnectUstcFactIdentity => '科大统一身份认证 · OIDC 设备码，无需 API Key';
++
++  @override
++  String get shellConnectUstcPreparing => '正在打开词元工坊…';
++
++  @override
++  String get shellConnectUstcUnavailable => '词元工坊插件还没有准备好，请稍后重试。';
++
++  @override
++  String get shellUstcIwanTitle => '登录 ustc-iwan 吗？';
++
++  @override
++  String get shellUstcIwanMessage => '在校园网外使用学校模型时，需要通过 ustc-iwan 访问校园网关。';
++
++  @override
++  String get shellUstcIwanFactAccount => 'iWAN 登录同样采用学校统一身份认证';
++
++  @override
++  String get shellUstcIwanFactOptional => '只在校内使用，或暂时不用学校模型，可以跳过';
++
++  @override
++  String get shellUstcIwanFactLater => '以后也能在「全部功能 → 词元工坊」里登录 iWAN';
++
++  @override
++  String get shellUstcIwanLogin => '登录 ustc-iwan';
++
++  @override
++  String get shellUstcIwanSkip => '暂不，进入 DSH Go';
++
++  @override
++  String get shellUstcIwanHint => '下一步：在词元工坊面板里向下滑，点「开始 iWAN 登录」';
+ }
+diff --git a/app/lib/ui/onboarding/connect_page.dart b/app/lib/ui/onboarding/connect_page.dart
+index 2cd5aff..02a144e 100644
+--- a/app/lib/ui/onboarding/connect_page.dart
++++ b/app/lib/ui/onboarding/connect_page.dart
+@@ -6,6 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import '../../l10n/l10n.dart';
+ import '../../runtime/runtime_state.dart';
+ import '../../state/account_state.dart';
++import '../../plugins/native/native_model.dart';
++import '../../plugins/native/native_state.dart';
++import '../../plugins/native/native_surface.dart';
++import '../plugins/native/native_panel.dart';
+ import '../../state/onboarding_state.dart';
+ import '../account/account_widgets.dart';
+ import '../common/progress_halo.dart';
+@@ -42,6 +46,8 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
+   late final AppLifecycleListener _lifecycle;
+   bool _keyEntry = false;
+   bool _succeeded = false;
++  bool _openingUstc = false;
++  bool _askIwan = false;
+ 
+   /// Asked to sign in while the runtime unpacks: waiting for it.
+   bool _awaitingRuntime = false;
+@@ -97,7 +103,87 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
+       _showUnpackFailure();
+       return;
+     }
+-    await ref.read(accountProvider.notifier).signIn(brightness: Theme.of(context).brightness);
++    await _openUstcPanel();
++  }
++
++  Future<void> _openUstcPanel() async {
++    if (_openingUstc) return;
++    setState(() => _openingUstc = true);
++    try {
++      try {
++        await ref.read(accountEngineStarterProvider)();
++      } catch (_) {}
++      NativePanel? panel;
++      for (var i = 0; i < 120; i++) {
++        for (final candidate in ref.read(nativePanelsProvider)) {
++          if (candidate.package == 'dsh-go-tokenworks' && candidate.id == 'tw-main') {
++            panel = candidate;
++            break;
++          }
++        }
++        if (panel != null) break;
++        await Future<void>.delayed(const Duration(milliseconds: 500));
++        if (!mounted) return;
++      }
++      if (!mounted) return;
++      if (panel == null) {
++        setState(() => _openingUstc = false);
++        ScaffoldMessenger.maybeOf(context)
++            ?.showSnackBar(SnackBar(content: Text(context.l10n.shellConnectUstcUnavailable)));
++        return;
++      }
++      final key = NativeSurfaceKey(package: panel.package, surface: NativeSurface.panel, id: panel.id);
++      var signedIn = _isTokenworksSignedIn(ref.read(nativeSurfaceProvider(key)));
++      final subscription = ref.listenManual<NativeSurfaceState>(nativeSurfaceProvider(key), (_, next) {
++        if (_isTokenworksSignedIn(next)) signedIn = true;
++      });
++      try {
++        await Navigator.of(context).push<void>(NativePanelPage.route(panel: panel));
++      } finally {
++        subscription.close();
++      }
++      if (!mounted) return;
++      if (signedIn) setState(() => _askIwan = true);
++    } finally {
++      if (mounted) setState(() => _openingUstc = false);
++    }
++  }
++
++  bool _isTokenworksSignedIn(NativeSurfaceState state) {
++    final data = state.data;
++    if (data is! Map) return false;
++    final accountLine = data['accountLine'];
++    return accountLine is String && accountLine.trim().isNotEmpty;
++  }
++
++  NativePanel? _findTokenworksPanel() {
++    for (final candidate in ref.read(nativePanelsProvider)) {
++      if (candidate.package == 'dsh-go-tokenworks' && candidate.id == 'tw-main') return candidate;
++    }
++    return null;
++  }
++
++  Future<void> _finishUstcFlow() async {
++    if (_askIwan && mounted) setState(() => _askIwan = false);
++    await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true);
++    if (mounted) widget.onDone();
++  }
++
++  Future<void> _loginIwan() async {
++    if (_openingUstc) return;
++    final panel = _findTokenworksPanel();
++    if (panel == null) {
++      ScaffoldMessenger.maybeOf(context)
++          ?.showSnackBar(SnackBar(content: Text(context.l10n.shellConnectUstcUnavailable)));
++      return;
++    }
++    setState(() => _openingUstc = true);
++    try {
++      await Navigator.of(context).push<void>(NativePanelPage.route(panel: panel));
++    } finally {
++      if (mounted) setState(() => _openingUstc = false);
++    }
++    if (mounted) await _finishUstcFlow();
+   }
+ 
+   void _showUnpackFailure() =>
+@@ -176,6 +262,14 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
+     final Widget page;
+     if (_awaitingRuntime) {
+       page = _AwaitRuntime(key: const ValueKey('await'), onCancel: _stopAwaiting);
++    } else if (_openingUstc) {
++      page = const _OpeningUstc(key: ValueKey('ustc'));
++    } else if (_askIwan) {
++      page = _IwanChoice(
++        key: const ValueKey('iwan-choice'),
++        onLogin: _loginIwan,
++        onSkip: () => unawaited(_finishUstcFlow()),
++      );
+     } else if (_keyEntry) {
+       page = ApiKeyPage(
+         key: const ValueKey('key'),
+@@ -251,7 +345,13 @@ class _Choose extends StatelessWidget {
+           message: l10n.shellConnectDeepSeekMessage,
+         ),
+         const SizedBox(height: 28),
+-        const AccountFacts(),
++        Column(
++          children: [
++            OnboardingFact(icon: AppIcons.school, text: l10n.shellConnectUstcFactIdentity),
++            OnboardingFact(icon: AppIcons.browser, text: l10n.engineAccountBrowserFact),
++            OnboardingFact(icon: AppIcons.localOnly, text: l10n.engineAccountCredentialsFact),
++          ],
++        ),
+         if (state.failure case final failure?) ...[const SizedBox(height: 16), SignInFailureCard(failure: failure)],
+         const Spacer(flex: 2),
+         const SizedBox(height: 24),
+@@ -288,6 +388,60 @@ class _Choose extends StatelessWidget {
+   }
+ }
+ 
++class _IwanChoice extends StatelessWidget {
++  const _IwanChoice({super.key, required this.onLogin, required this.onSkip});
++
++  final VoidCallback onLogin;
++  final VoidCallback onSkip;
++
++  @override
++  Widget build(BuildContext context) {
++    final l10n = context.l10n;
++    final theme = Theme.of(context);
++    final scheme = theme.colorScheme;
++    return OnboardingScaffold(
++      children: [
++        const Spacer(),
++        OnboardingHeader(icon: AppIcons.school, title: l10n.shellUstcIwanTitle, message: l10n.shellUstcIwanMessage),
++        const SizedBox(height: 28),
++        Column(
++          children: [
++            OnboardingFact(icon: AppIcons.school, text: l10n.shellUstcIwanFactAccount),
++            OnboardingFact(icon: AppIcons.localOnly, text: l10n.shellUstcIwanFactOptional),
++            OnboardingFact(icon: AppIcons.link, text: l10n.shellUstcIwanFactLater),
++          ],
++        ),
++        const SizedBox(height: 8),
++        Text(l10n.shellUstcIwanHint, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
++        const Spacer(flex: 2),
++        const SizedBox(height: 24),
++        FilledButton(onPressed: onLogin, child: Text(l10n.shellUstcIwanLogin)),
++        const SizedBox(height: 10),
++        OutlinedButton(onPressed: onSkip, child: Text(l10n.shellUstcIwanSkip)),
++      ],
++    );
++  }
++}
++
++class _OpeningUstc extends StatelessWidget {
++  const _OpeningUstc({super.key});
++
++  @override
++  Widget build(BuildContext context) {
++    final l10n = context.l10n;
++    final theme = Theme.of(context);
++    return OnboardingScaffold(
++      children: [
++        const Spacer(flex: 3),
++        const Center(child: SizedBox.square(dimension: 30, child: CircularProgressIndicator(strokeWidth: 3))),
++        const SizedBox(height: 28),
++        Text(l10n.shellConnectUstcPreparing, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
++        const Spacer(flex: 4),
++      ],
++    );
++  }
++}
++
+ class _SigningIn extends StatelessWidget {
+   const _SigningIn({super.key, required this.state, required this.succeeded});
+ 

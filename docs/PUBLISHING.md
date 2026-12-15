@@ -8,7 +8,7 @@ permission.** This page records the intended steps.
 - Tag / release: `v0.1.0`
 - Release assets: `dsh-go-tokenworks-0.1.0.tgz`,
   `dsh-go-1.9.2-arm64-remote-session-source.apk`,
-  `0001-remote-session-source.patch`, `dsh-go.lock.json`, `SHA256SUMS.txt`.
+  `0001-remote-session-source.patch`, `0002-ustc-onboarding.patch`, `dsh-go.lock.json`, `SHA256SUMS.txt`.
 
 ## Preconditions
 
@@ -35,6 +35,7 @@ gh release create v0.1.0 --title "dsh-go-tokenworks v0.1.0" --notes-file release
   dsh-go-tokenworks-0.1.0.tgz \
   dsh-go-patch/dsh-go-1.9.2-arm64-remote-session-source.apk \
   dsh-go-patch/0001-remote-session-source.patch \
+  dsh-go-patch/0002-ustc-onboarding.patch \
   dsh-go-patch/dsh-go.lock.json \
   release/SHA256SUMS.txt
 ```

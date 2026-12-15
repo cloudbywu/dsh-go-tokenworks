@@ -21,6 +21,8 @@ First public preparation.
   - RemoteSessionPage rendered with dsh-go's native chat components
     (ChatHeader, UserBubble, AssistantMessage/MarkdownBody, ToolRow/ToolGroup,
     NoticeRow, Composer).
+- First-run onboarding now leads with USTC unified identity / 「中国科大 · 词元计划」 models and,
+  after successful sign-in, asks whether to sign in to ustc-iwan (`0002-ustc-onboarding.patch`).
 - The patched Android APK now embeds dsh-go-tokenworks 0.1.0 in its runtime rootfs
   and auto-enables it for the web profile on first launch (runtimeVersion suffix `-tw1`).
 - Session-source item wire fields: `id, seq, time, turnId, streaming, toolName, callId,

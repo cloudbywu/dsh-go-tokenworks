@@ -92,6 +92,22 @@ flutter build apk --release --flavor arm64 --target-platform android-arm64 \
 同签名的旧版补丁 APK 可直接覆盖安装（versionCode 1797263001）；runtimeVersion 提升会触发 runtime
 升级，用户数据（登录、设置）保留。真机结果记在 `../docs/VERIFICATION.md`。
 
+## 首启页：科大统一身份认证 → 可选 ustc-iwan（`0002-ustc-onboarding.patch`）
+
+在 `0001-remote-session-source.patch` 之后应用 `0002-ustc-onboarding.patch`（同一 dsh-go v1.9.2 基线，
+6 个文件）：首启第 5 步从「连接 DeepSeek」改为 **「连接中国科大 · 词元计划」**：
+
+- `app/lib/ui/onboarding/connect_page.dart`：主按钮不再调用 DeepSeek account signIn，而是等待内嵌
+  `dsh-go-tokenworks` 的 `tw-main` native panel 出现后打开它（OIDC 设备码登录）；通过面板的
+  `accountLine` 结合 `nativeSurfaceProvider` 监听确认登录成功；成功后显示 **「登录 ustc-iwan 吗？」**
+  选择页：`登录 ustc-iwan` 重新打开词元工坊面板（里面点「开始 iWAN 登录」），`暂不，进入 DSH Go` 直接完成引导。
+- `app/lib/l10n/app_zh.arb` / `app_en.arb` 及 3 个 gen 文件：USTC 统一身份认证文案、iWAN 选择页文案。
+
+验证（同签名覆盖安装，2026-12-15 晚）：清空 app data 后走完 5 步 → 第 5 步标题「连接中国科大 · 词元计划」→
+主按钮打开词元工坊 →「开始登录」出现设备码 → 浏览器「确认设备授权」→「批准」→ 回 App 显示 5 个模型 →
+返回后出现「登录 ustc-iwan 吗？」→ 选「登录 ustc-iwan」→ 词元工坊「开始 iWAN 登录」→ 授权页 → 长按
+「打开应用」复制链接地址 → 粘贴回调 → iWAN 已连接 → 发消息，V4.1 Flash · 线路 1 4.1 秒回复。
+
 ## 配套插件
 
 `dsh-go-tokenworks` 0.1.0 里：

@@ -44,14 +44,18 @@ Download from [Releases](https://github.com/cloudbywu/dsh-go-tokenworks/releases
   (debug-signed; uninstall the official app first, which clears its data.)
 - `dsh-go-tokenworks-0.1.0.tgz` — the standalone plugin for the official dsh-go or a manual
   install: Settings → Plugins → import local → choose the tgz → install → restart the engine.
-- The patch and the lock file are also in `dsh-go-patch/` for building it yourself with
-  Flutter 3.47.7.
+- The two patches (remote session source; USTC first-run page) and the lock file are also in
+  `dsh-go-patch/` for building it yourself with Flutter 3.47.7.
 
 After first launch of the bundled APK, 「词元工坊 0.1.0」 appears under Settings → Plugins →
 Installed; the 「词元工坊」 capsule and status strip appear above the composer, and the two panels
 (「词元工坊」, 「词元远程」) are under All features. In Settings → Diagnostics → Runtime, both the
 bundled and installed versions end with `-tw1`
 (`r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw1`).
+
+The first-run step 5 is now **「连接中国科大 · 词元计划」** (Connect USTC · Token Plan):
+its primary button opens the embedded TokenWorks OIDC device-code sign-in (not DeepSeek),
+and after sign-in asks **「登录 ustc-iwan 吗？」** — log in to ustc-iwan or skip straight into DSH Go.
 
 Log in from the panel, then pick the model from the chat's top-right model button (not from
 Settings → 模型).
@@ -84,6 +88,7 @@ npm pack
 git clone https://github.com/ccch1mneyyy/dsh-go && cd dsh-go
 git checkout a043d6df6afbe773ac643c2e166096b5beec5675
 git apply ../dshgo-tokenwork-plugin/dsh-go-patch/0001-remote-session-source.patch
+git apply ../dshgo-tokenwork-plugin/dsh-go-patch/0002-ustc-onboarding.patch
 ```
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the recorded test and device results,
