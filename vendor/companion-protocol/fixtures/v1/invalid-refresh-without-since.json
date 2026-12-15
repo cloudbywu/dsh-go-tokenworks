@@ -1,0 +1,11 @@
+{
+  "name": "invalid-refresh-without-since",
+  "kind": "invalid",
+  "direction": "c2h",
+  "frame": {
+    "t": "req",
+    "id": 3,
+    "method": "sessions.open",
+    "params": {"sessionId": "s_1", "refresh": ["i_40"]}
+  }
+}

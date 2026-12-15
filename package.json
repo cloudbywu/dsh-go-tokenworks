@@ -1,0 +1,115 @@
+{
+  "name": "dsh-go-tokenworks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "dsh-go 插件：登录词元工坊（TokenWorks），使用学校大模型，并远程操控词元工坊桌面端。",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "vendor",
+    "locale",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/check-plugin.mjs",
+    "test:unit": "node --test test/auth.test.mjs test/adapter.test.mjs test/remote-unit.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "词元工坊",
+      "en": "TokenWorks"
+    },
+    "icon": "school",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "tw-open",
+          "label": {
+            "zh": "词元工坊",
+            "en": "TokenWorks"
+          },
+          "icon": "school"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "tw-status",
+          "icon": "school",
+          "text": "词元工坊",
+          "panel": "tw-main"
+        }
+      ],
+      "panels": [
+        {
+          "id": "tw-main",
+          "title": {
+            "zh": "词元工坊",
+            "en": "TokenWorks"
+          },
+          "icon": "school",
+          "placement": [
+            "features",
+            "plugin"
+          ],
+          "presentation": "page"
+        },
+        {
+          "id": "tw-remote",
+          "title": {
+            "zh": "词元远程",
+            "en": "TokenWorks PC"
+          },
+          "icon": "computer",
+          "placement": [
+            "features",
+            "plugin"
+          ],
+          "presentation": "page"
+        }
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cloudbywu/dsh-go-tokenworks.git"
+  },
+  "homepage": "https://github.com/cloudbywu/dsh-go-tokenworks#readme",
+  "bugs": {
+    "url": "https://github.com/cloudbywu/dsh-go-tokenworks/issues"
+  },
+  "keywords": [
+    "dsh-go",
+    "deepseek-harness",
+    "tokenworks",
+    "ustc",
+    "llm",
+    "android"
+  ]
+}

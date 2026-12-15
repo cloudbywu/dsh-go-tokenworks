@@ -1,0 +1,11 @@
+{
+  "name": "tolerate-unknown-method",
+  "kind": "tolerate",
+  "direction": "c2h",
+  "frame": {
+    "t": "req",
+    "id": 11,
+    "method": "future.synchronize",
+    "params": {"mode": "future", "opaque": {"anything": [1, 2, 3]}}
+  }
+}

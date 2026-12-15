@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "词元工坊",
+    "description": "登录词元工坊（TokenWorks），用学校大模型公共服务平台的模型对话，并经加密中继远程操控词元工坊桌面端。",
+    "detail": "docs/DETAIL.md"
+  }
+}

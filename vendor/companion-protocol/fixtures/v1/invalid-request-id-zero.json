@@ -1,0 +1,6 @@
+{
+  "name": "invalid-request-id-zero",
+  "kind": "invalid",
+  "direction": "c2h",
+  "frame": {"t": "req", "id": 0, "method": "ping", "params": {}}
+}

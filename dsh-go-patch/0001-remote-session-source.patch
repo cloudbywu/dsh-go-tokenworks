@@ -1,0 +1,807 @@
+diff --git a/app/lib/ui/shell/remote_sessions_section.dart b/app/lib/ui/shell/remote_sessions_section.dart
+new file mode 100644
+index 0000000..559a7da
+--- /dev/null
++++ b/app/lib/ui/shell/remote_sessions_section.dart
+@@ -0,0 +1,527 @@
++// SPDX-FileCopyrightText: 2026 dsh-go-tokenworks contributors
++// SPDX-License-Identifier: MIT
++//
++// Remote session sources (bridge v1.3): sessions a plugin exports show up in
++// the ordinary drawer, tagged 远程, and open in a normal conversation page
++// backed by the bridge's session-source routes.
++
++import 'dart:async';
++import 'dart:convert';
++
++import 'package:dsh_client/dsh_client.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_riverpod/flutter_riverpod.dart';
++
++import '../../state/read_list_identity.dart';
++import '../chat/chat_header.dart';
++import '../chat/chat_rows.dart';
++import '../chat/composer.dart';
++import '../chat/widgets/assistant_message.dart';
++import '../chat/widgets/notice_row.dart';
++import '../chat/widgets/tool_row.dart';
++import '../chat/widgets/user_bubble.dart';
++import '../common/status_dot.dart';
++import '../theme/theme.dart';
++
++/// Drawer block above the ordinary conversation list: remote workspaces and
++/// sessions one plugin source exports. Empty (zero size) for a bridge without
++/// session sources.
++class RemoteSessionsSection extends ConsumerStatefulWidget {
++  const RemoteSessionsSection({super.key, this.onClose});
++
++  /// Called before a remote session page covers the drawer.
++  final VoidCallback? onClose;
++
++  @override
++  ConsumerState<RemoteSessionsSection> createState() => _RemoteSessionsSectionState();
++}
++
++class _SourceView {
++  _SourceView(this.pkg, this.id, this.title, this.workspaces, this.sessions);
++
++  final String pkg;
++  final String id;
++  final String title;
++  final List<Map<String, Object?>> workspaces;
++  final List<Map<String, Object?>> sessions;
++}
++
++class _RemoteSessionsSectionState extends ConsumerState<RemoteSessionsSection> {
++  Timer? _timer;
++  List<_SourceView> _sources = const [];
++  bool _loading = false;
++
++  @override
++  void initState() {
++    super.initState();
++    _load();
++    _timer = Timer.periodic(const Duration(seconds: 4), (_) => _load());
++  }
++
++  @override
++  void dispose() {
++    _timer?.cancel();
++    super.dispose();
++  }
++
++  Future<void> _load() async {
++    if (_loading) return;
++    final connection = ref.read(readListLiveConnectionProvider);
++    if (connection == null) return;
++    _loading = true;
++    try {
++      final client = connection.client;
++      final sources = await client.readDshGoSessionSources();
++      final next = <_SourceView>[];
++      for (final source in sources.take(6)) {
++        final pkg = source["pkg"];
++        final id = source["id"];
++        final title = source["title"];
++        if (pkg is! String || id is! String || title is! String) continue;
++        final list = await client.readDshGoSessionSourceList(pkg, id);
++        final workspaces = <Map<String, Object?>>[];
++        for (final w in (list["workspaces"] as List? ?? const [])) {
++          if (w is Map) workspaces.add(Map<String, Object?>.from(w));
++        }
++        final sessions = <Map<String, Object?>>[];
++        for (final s in (list["sessions"] as List? ?? const [])) {
++          if (s is Map) sessions.add(Map<String, Object?>.from(s));
++        }
++        next.add(_SourceView(pkg, id, title, workspaces, sessions));
++      }
++      if (mounted) setState(() => _sources = next);
++    } catch (_) {
++      // No session-source route (older bridge) or the host is reconnecting.
++    } finally {
++      _loading = false;
++    }
++  }
++
++  void _open(_SourceView source, Map<String, Object?> session) {
++    final sessionId = session["id"];
++    if (sessionId is! String) return;
++    final title = session["title"];
++    widget.onClose?.call();
++    Navigator.of(context).push(
++      MaterialPageRoute<void>(
++        builder: (_) => RemoteSessionPage(
++          pkg: source.pkg,
++          sourceId: source.id,
++          sessionId: sessionId,
++          title: title is String ? title : "",
++        ),
++      ),
++    );
++  }
++
++  Widget _tag(ThemeData theme) => Container(
++    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
++    decoration: BoxDecoration(
++      color: theme.colorScheme.tertiaryContainer,
++      borderRadius: BorderRadius.circular(4),
++    ),
++    child: Text(
++      "远程",
++      style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onTertiaryContainer),
++    ),
++  );
++
++  @override
++  Widget build(BuildContext context) {
++    final theme = Theme.of(context);
++    if (_sources.isEmpty) return const SizedBox.shrink();
++    final rows = <Widget>[];
++    rows.add(Padding(
++      padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
++      child: Row(children: [
++        Icon(Icons.cloud_outlined, size: 16, color: theme.colorScheme.primary),
++        const SizedBox(width: 6),
++        Text("远程会话", style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
++        const Spacer(),
++        _tag(theme),
++      ]),
++    ));
++    for (final source in _sources) {
++      final byWorkspace = <String, List<Map<String, Object?>>>{};
++      for (final s in source.sessions) {
++        final w = s["workspaceId"] is String ? s["workspaceId"] as String : "";
++        byWorkspace.putIfAbsent(w, () => []).add(s);
++      }
++      for (final entry in byWorkspace.entries) {
++        Map<String, Object?>? workspace;
++        for (final w in source.workspaces) {
++          if (w["id"] == entry.key) { workspace = w; break; }
++        }
++        final title = workspace?["title"];
++        final wsTitle = title is String && title.isNotEmpty ? title : "未分组";
++        rows.add(Padding(
++          padding: const EdgeInsets.fromLTRB(16, 8, 14, 0),
++          child: Row(children: [
++            Flexible(child: Text(wsTitle, maxLines: 1, overflow: TextOverflow.ellipsis,
++              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
++            const SizedBox(width: 5),
++            _tag(theme),
++            if (workspace?["path"] is String && (workspace!["path"] as String).isNotEmpty)
++              Expanded(child: Padding(
++                padding: const EdgeInsets.only(left: 6),
++                child: Text(workspace["path"] as String, maxLines: 1, overflow: TextOverflow.ellipsis,
++                  style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
++              )),
++          ]),
++        ));
++        final shown = entry.value.take(12).toList();
++        for (final s in shown) {
++          final name = s["title"] is String && (s["title"] as String).isNotEmpty ? s["title"] as String : "未命名会话";
++          final state = s["state"];
++          rows.add(InkWell(
++            onTap: () => _open(source, s),
++            child: Padding(
++              padding: const EdgeInsets.fromLTRB(20, 6, 14, 6),
++              child: Row(children: [
++                Icon(Icons.chat_bubble_outline, size: 15, color: theme.colorScheme.outline),
++                const SizedBox(width: 8),
++                Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium)),
++                if (state == "running") Text("运行中", style: theme.textTheme.labelSmall),
++                if (state == "waiting") Text("待确认", style: theme.textTheme.labelSmall),
++                const SizedBox(width: 4),
++                _tag(theme),
++              ]),
++            ),
++          ));
++        }
++        if (entry.value.length > shown.length) {
++          rows.add(Padding(
++            padding: const EdgeInsets.fromLTRB(20, 0, 14, 4),
++            child: Text("还有 ${entry.value.length - shown.length} 个会话…",
++              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
++          ));
++        }
++      }
++    }
++    return ListView(
++      padding: const EdgeInsets.only(bottom: 6),
++      shrinkWrap: true,
++      children: rows,
++    );
++  }
++}
++
++/// One remote session rendered with dsh-go's own chat widgets: the same
++/// header, user bubbles, Markdown replies, tool rows and composer a local
++/// conversation uses. Only the data source differs (the session-source HTTP
++/// routes); the TokenWorks mobile rendering is not reused.
++class RemoteSessionPage extends ConsumerStatefulWidget {
++  const RemoteSessionPage({
++    super.key,
++    required this.pkg,
++    required this.sourceId,
++    required this.sessionId,
++    required this.title,
++  });
++
++  final String pkg;
++  final String sourceId;
++  final String sessionId;
++  final String title;
++
++  @override
++  ConsumerState<RemoteSessionPage> createState() => _RemoteSessionPageState();
++}
++
++class _RemoteSessionPageState extends ConsumerState<RemoteSessionPage> {
++  Timer? _timer;
++  Map<String, Object?>? _detail;
++  String? _signature;
++  String? _error;
++  bool _loading = false;
++  bool _sending = false;
++  final TextEditingController _text = TextEditingController();
++  final ScrollController _scroll = ScrollController();
++
++  @override
++  void initState() {
++    super.initState();
++    _load();
++    _timer = Timer.periodic(const Duration(seconds: 2), (_) => _load());
++  }
++
++  @override
++  void dispose() {
++    _timer?.cancel();
++    _text.dispose();
++    _scroll.dispose();
++    super.dispose();
++  }
++
++  Future<void> _load() async {
++    if (_loading) return;
++    final connection = ref.read(readListLiveConnectionProvider);
++    if (connection == null) return;
++    _loading = true;
++    try {
++      final detail = await connection.client
++          .openDshGoRemoteSession(widget.pkg, widget.sourceId, widget.sessionId);
++      if (!mounted) return;
++      final signature = jsonEncode(detail);
++      if (signature == _signature) {
++        if (_error != null) setState(() => _error = null);
++        return;
++      }
++      final follow = !_scroll.hasClients ||
++          (_scroll.position.maxScrollExtent - _scroll.position.pixels) < 300;
++      _signature = signature;
++      setState(() {
++        _detail = detail;
++        _error = null;
++      });
++      if (follow) {
++        WidgetsBinding.instance.addPostFrameCallback((_) {
++          if (mounted && _scroll.hasClients) {
++            _scroll.jumpTo(_scroll.position.maxScrollExtent);
++          }
++        });
++      }
++    } catch (failure) {
++      if (mounted) setState(() => _error = "$failure");
++    } finally {
++      _loading = false;
++    }
++  }
++
++  Future<void> _send() async {
++    final text = _text.text.trim();
++    if (text.isEmpty || _sending) return;
++    final client = ref.read(readListLiveConnectionProvider)?.client;
++    if (client == null) return;
++    setState(() {
++      _sending = true;
++      _error = null;
++    });
++    try {
++      await client.promptDshGoRemoteSession(widget.pkg, widget.sourceId, widget.sessionId, text);
++      _text.clear();
++      await _load();
++    } catch (failure) {
++      if (mounted) setState(() => _error = "$failure");
++    } finally {
++      if (mounted) setState(() => _sending = false);
++    }
++  }
++
++  /// The remote source does not carry DSH approval requests (yet), so no
++  /// produced ToolChatItem has a pendingApproval and this is never called.
++  Future<void> _respond(ApprovalRequest request, ApprovalDecision decision) async {}
++
++  static ToolStatus _toolStatus(Object? value) => switch (value) {
++    "running" => ToolStatus.running,
++    "error" => ToolStatus.failed,
++    "denied" => ToolStatus.denied,
++    _ => ToolStatus.succeeded,
++  };
++
++  /// Rebuild the arguments the native ToolRow reads its verb/summary from.
++  /// The companion protocol only keeps a display excerpt (input.text) and the
++  /// human title; a JSON input is kept as-is, otherwise the tool-specific
++  /// field is filled from the excerpt.
++  static String _toolArguments(String name, String title, String input) {
++    Map<String, Object?> args = {};
++    final raw = input.trim();
++    if (raw.startsWith("{") && raw.endsWith("}")) {
++      try {
++        final decoded = jsonDecode(raw);
++        if (decoded is Map) args = Map<String, Object?>.from(decoded);
++      } catch (_) {}
++    }
++    if (args.isEmpty) {
++      if (name == "bash" || name == "pwsh" || name == "shell") {
++        if (raw.isNotEmpty) args["command"] = raw;
++      } else if (name == "read" || name == "read_image" || name == "write" || name == "edit" || name == "str_replace_editor") {
++        if (raw.isNotEmpty) args["file_path"] = raw;
++      } else if (name == "web_fetch") {
++        if (raw.isNotEmpty) args["url"] = raw;
++      } else if (name == "web_search") {
++        if (raw.isNotEmpty) args["query"] = raw;
++      }
++    }
++    if (title.isNotEmpty && !args.containsKey("description")) args["description"] = title;
++    return jsonEncode(args);
++  }
++
++  static String _blockText(Object? value) =>
++      value is Map && value["text"] is String ? value["text"] as String : "";
++
++  List<ChatItem> _chatItems(Map<String, Object?>? detail) {
++    final raw = detail?["items"];
++    if (raw is! List) return const [];
++    final out = <ChatItem>[];
++    for (var i = 0; i < raw.length; i++) {
++      final it = raw[i];
++      if (it is! Map) continue;
++      final kind = it["kind"];
++      final text = it["text"] is String ? it["text"] as String : "";
++      final seqValue = it["seq"];
++      final seq = seqValue is num ? seqValue.toInt() : i + 1;
++      final timeValue = it["time"];
++      final time = timeValue is num ? DateTime.fromMillisecondsSinceEpoch(timeValue.toInt()) : null;
++      final id = it["id"] is String && (it["id"] as String).isNotEmpty ? it["id"] as String : "r$seq";
++      if (kind == "user") {
++        out.add(UserChatItem(
++          seq: seq,
++          time: time ?? DateTime.fromMillisecondsSinceEpoch(0),
++          text: text,
++          images: const [],
++          files: const [],
++        ));
++      } else if (kind == "assistant") {
++        out.add(AssistantChatItem(
++          id: "r$id",
++          rowKey: "rr$id",
++          seq: seq,
++          time: time,
++          text: text,
++          reasoning: "",
++          streaming: it["streaming"] == true,
++        ));
++      } else if (kind == "tool") {
++        final name = it["toolName"] is String ? it["toolName"] as String : "";
++        final title = it["title"] is String ? it["title"] as String : "";
++        final input = _blockText(it["input"]);
++        final output = _blockText(it["output"]);
++        final callId = it["callId"] is String && (it["callId"] as String).isNotEmpty
++            ? it["callId"] as String
++            : "remote-$i";
++        out.add(ToolChatItem(
++          callId: callId,
++          name: name.isEmpty ? "tool" : name,
++          arguments: _toolArguments(name, title, input),
++          status: _toolStatus(it["status"]),
++          seq: seq,
++          callSeq: seq,
++          resultParts: output.isEmpty ? const [] : [TextPart(output)],
++        ));
++      } else if (kind == "notice") {
++        out.add(NoticeChatItem(
++          seq: seq,
++          kind: it["level"] == "error" ? "error" : "info",
++          text: text,
++        ));
++      }
++    }
++    return out;
++  }
++
++  Widget _rowWidget(ChatRow row) {
++    return switch (row) {
++      UserRow(:final item) => Padding(
++        padding: const EdgeInsets.only(top: 12, bottom: 8),
++        child: UserBubble(text: item.text),
++      ),
++      AssistantRow(:final item, :final showActions) => Padding(
++        padding: const EdgeInsets.only(bottom: 4),
++        child: AssistantMessage(key: ValueKey(item.key), item: item, showActions: showActions),
++      ),
++      ToolCallRow(:final item) => ToolRow(key: ValueKey(item.key), item: item, onRespond: _respond),
++      ToolGroupRow(:final tools, :final live) => ToolGroup(
++        key: ValueKey("tg${tools.first.key}"),
++        tools: tools,
++        live: live,
++        onRespond: _respond,
++      ),
++      NoticeRowData(:final item) => NoticeRow(key: ValueKey(item.key), item: item),
++      _ => const SizedBox.shrink(),
++    };
++  }
++
++  Widget _composer(BuildContext context) {
++    return SafeArea(
++      top: false,
++      minimum: const EdgeInsets.only(bottom: 8),
++      child: Padding(
++        padding: const EdgeInsets.fromLTRB(AppSpace.floatInset, 0, AppSpace.floatInset, 8),
++        child: Center(
++          child: ConstrainedBox(
++            constraints: const BoxConstraints(maxWidth: AppSpace.floatingWidth),
++            child: Composer(
++              controller: _text,
++              connected: true,
++              running: false,
++              onSend: () => unawaited(_send()),
++              onStop: () {},
++              placeholder: "给远程会话发消息…",
++              maxLines: Composer.linesFor(context),
++              keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
++              busy: _sending,
++              sessionReady: true,
++              sendSound: false,
++            ),
++          ),
++        ),
++      ),
++    );
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final theme = Theme.of(context);
++    final detail = _detail;
++    final items = _chatItems(detail);
++    final rows = deriveRows(items: items, foldTurns: false);
++    final rawTitle = detail?["title"];
++    final title = rawTitle is String && rawTitle.isNotEmpty ? rawTitle : widget.title;
++    final state = detail?["state"];
++    final statusLabel = state == "running" ? "运行中" : state == "waiting" ? "待确认" : "已连接";
++    final top = ChatHeader.heightOf(context) + AppSpace.sm;
++    return Scaffold(
++      body: Stack(
++        children: [
++          Column(
++            children: [
++              Expanded(
++                child: detail == null
++                    ? Center(
++                        child: _error == null
++                            ? const CircularProgressIndicator()
++                            : Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
++                      )
++                    : ListView.builder(
++                        controller: _scroll,
++                        padding: EdgeInsets.fromLTRB(AppSpace.gutter, top, AppSpace.gutter, AppSpace.lg),
++                        itemCount: rows.length,
++                        itemBuilder: (context, index) => _rowWidget(rows[index]),
++                      ),
++              ),
++              if (_error != null && detail != null)
++                Padding(
++                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
++                  child: Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
++                ),
++              _composer(context),
++            ],
++          ),
++          Positioned(
++            top: 0,
++            left: 0,
++            right: 0,
++            child: ChatHeader(
++              title: title.isEmpty ? "远程会话" : title,
++              status: HeaderStatus(StatusTone.ok, statusLabel),
++              detail: "词元工坊",
++              back: (label: "对话列表", onTap: () => Navigator.of(context).maybePop()),
++              trailing: Container(
++                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
++                decoration: BoxDecoration(
++                  color: theme.colorScheme.tertiaryContainer,
++                  borderRadius: BorderRadius.circular(6),
++                ),
++                child: Text(
++                  "远程",
++                  style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onTertiaryContainer),
++                ),
++              ),
++            ),
++          ),
++        ],
++      ),
++    );
++  }
++}
+diff --git a/app/lib/ui/shell/sessions_drawer.dart b/app/lib/ui/shell/sessions_drawer.dart
+index 00f0323..a9d8c0f 100644
+--- a/app/lib/ui/shell/sessions_drawer.dart
++++ b/app/lib/ui/shell/sessions_drawer.dart
+@@ -65,6 +65,7 @@ import 'drawer/drawer_list.dart';
+ import 'drawer/selection_bars.dart';
+ import 'drawer/session_deletion.dart';
+ import 'session_search_page.dart';
++import 'remote_sessions_section.dart';
+ 
+ export '../../state/drawer_view_state.dart' show SessionDay, sessionDayOf;
+ export 'drawer/drawer_destination.dart';
+@@ -511,9 +512,23 @@ class _SessionList extends ConsumerWidget {
+     final showBots = scope.bots.isNotEmpty || (workspace == null && botReady);
+     if (scope.sessions.isEmpty && !showBots && ref.watch(drawerViewProvider).folders.isEmpty) {
+       if (scope.readOnly) return _Centered(child: Text(readListStatusText(scope.status)));
+-      return workspace == null ? const _EmptyState() : const _WorkspaceEmptyState();
++      final empty = workspace == null ? const _EmptyState() : const _WorkspaceEmptyState();
++      // No local conversations yet: the remote session source must still show.
++      return Column(children: [
++        ConstrainedBox(
++          constraints: const BoxConstraints(maxHeight: 300),
++          child: RemoteSessionsSection(onClose: onClose),
++        ),
++        Expanded(child: empty),
++      ]);
+     }
+-    return DrawerConversationList(
++    return Column(children: [
++      ConstrainedBox(
++        constraints: const BoxConstraints(maxHeight: 300),
++        child: RemoteSessionsSection(onClose: onClose),
++      ),
++      Expanded(
++        child: DrawerConversationList(
+       now: now,
+       onNewChat: onClose,
+       readOnly: scope.readOnly,
+@@ -543,7 +558,9 @@ class _SessionList extends ConsumerWidget {
+           _showActions(context, ref, s);
+         }
+       },
+-    );
++        ),
++      ),
++    ]);
+   }
+ 
+   Future<void> _showActions(BuildContext context, WidgetRef ref, SessionSummary s) async {
+diff --git a/packages/dsh_client/lib/src/dsh_go_api.dart b/packages/dsh_client/lib/src/dsh_go_api.dart
+index 3609dc8..f78e4ed 100644
+--- a/packages/dsh_client/lib/src/dsh_go_api.dart
++++ b/packages/dsh_client/lib/src/dsh_go_api.dart
+@@ -875,6 +875,54 @@ extension DshGoApi on DshClient {
+     return DshGoMedia(response.body, type);
+   }
+ 
++  /// v1.3 `GET /dsh-go/v1/session-sources`: remote session sources this host
++  /// bridge offers. Empty when the bridge has no such route.
++  Future<List<JsonMap>> readDshGoSessionSources({Duration timeout = const Duration(seconds: 8)}) async {
++    const path = '/dsh-go/v1/session-sources';
++    final response = await _dshGoConnection(path).get(path, timeout: timeout);
++    if (response.statusCode == 404) return const [];
++    if (response.statusCode != 200) throw _dshGoHttpError(path, response);
++    final body = asMap(tryDecodeJson(response.text));
++    if (body == null) throw const DshProtocolException('$path: not a session-sources object');
++    _dshGoVersion(path, body['v']);
++    return [for (final item in asListOrEmpty(body['sources'])) ?asMap(item)];
++  }
++
++  /// v1.3 `GET /dsh-go/v1/session-sources/list`: workspaces and sessions a
++  /// source exports.
++  Future<JsonMap> readDshGoSessionSourceList(String pkg, String id, {Duration timeout = const Duration(seconds: 8)}) async {
++    const path = '/dsh-go/v1/session-sources/list';
++    final response = await _dshGoConnection(path).get(path, query: {'pkg': pkg, 'id': id}, timeout: timeout);
++    if (response.statusCode != 200) throw _dshGoHttpError(path, response);
++    final body = asMap(tryDecodeJson(response.text));
++    if (body == null) throw const DshProtocolException('$path: not a session list object');
++    _dshGoVersion(path, body['v']);
++    return body;
++  }
++
++  /// v1.3 `GET /dsh-go/v1/session-sources/open?session=…`: the latest items of
++  /// one remote session.
++  Future<JsonMap> openDshGoRemoteSession(String pkg, String id, String sessionId, {Duration timeout = const Duration(seconds: 15)}) async {
++    const path = '/dsh-go/v1/session-sources/open';
++    final response = await _dshGoConnection(path).get(path, query: {'pkg': pkg, 'id': id, 'session': sessionId}, timeout: timeout);
++    if (response.statusCode != 200) throw _dshGoHttpError(path, response);
++    final body = asMap(tryDecodeJson(response.text));
++    if (body == null) throw const DshProtocolException('$path: not a session object');
++    _dshGoVersion(path, body['v']);
++    return body;
++  }
++
++  /// v1.3 `POST /dsh-go/v1/session-sources/prompt`: send message text to one
++  /// remote session.
++  Future<void> promptDshGoRemoteSession(String pkg, String id, String sessionId, String text, {Duration timeout = const Duration(seconds: 20)}) async {
++    const path = '/dsh-go/v1/session-sources/prompt';
++    final response = await _dshGoConnection(path).postJson(path, {'pkg': pkg, 'id': id, 'session': sessionId, 'text': text}, timeout: timeout);
++    if (response.statusCode != 200) throw _dshGoHttpError(path, response);
++    final body = asMap(tryDecodeJson(response.text));
++    if (body == null) throw const DshProtocolException('$path: not a prompt response');
++    _dshGoVersion(path, body['v']);
++  }
++
+   DshConnection _dshGoConnection(String path) {
+     final carrier = this.carrier;
+     if (carrier is! DshHttpCarrier) {
+diff --git a/runtime/bridge/dsh-go-bridge/lib/native/core.js b/runtime/bridge/dsh-go-bridge/lib/native/core.js
+index d612308..2e65d44 100644
+--- a/runtime/bridge/dsh-go-bridge/lib/native/core.js
++++ b/runtime/bridge/dsh-go-bridge/lib/native/core.js
+@@ -72,6 +72,7 @@ export class NativeCore {
+     this.contribMemo = new Map();
+     this.buckets = new Map();        // pkg -> {tokens, at, inflight}
+     this.service = this.#createService();
++    this.sessionSources = new Map();   // pkg -> Map(id -> {def, token}); remote session sources
+   }
+ 
+   // ---------------------------------------------------------------- discovery
+@@ -436,6 +437,34 @@ export class NativeCore {
+     }
+   }
+ 
++  /**
++   * Registers a remote session source: the app lists the sessions this host
++   * exports and, through the same bridge, opens one and sends prompts.
++   * Called as ctx.dshGo.sessionSource(id, { title, list, open, prompt }).
++   * No manifest declaration is needed: the app discovers sources from the
++   * /dsh-go/v1/session-sources route.
++   */
++  sessionSource(callerCtx, id, def) {
++    const entry = entryOf(callerCtx?.fiber);
++    const loc = entry === undefined ? undefined : this.locate(entry);
++    if (loc === undefined) throw new Error("dshGo: call ctx.dshGo.sessionSource as a method from a plugin context (ctx.inject(['dshGo'], ...))");
++    if (typeof id !== "string" || !ID.test(id)) throw new TypeError("dshGo.sessionSource: id must be a valid id");
++    if (!isPlainObject(def) || typeof def.list !== "function") throw new TypeError("dshGo.sessionSource: { list } is required");
++    for (const key of ["open", "prompt"]) if (def[key] !== undefined && typeof def[key] !== "function") throw new TypeError("dshGo.sessionSource: " + key + " must be a function");
++    if (typeof def.title !== "string" || def.title.trim() === "") throw new TypeError("dshGo.sessionSource: title is required");
++    const value = { title: def.title.slice(0, 80), list: def.list, open: def.open, prompt: def.prompt };
++    const token = {};
++    return callerCtx.effect(() => {
++      let byId = this.sessionSources.get(loc.pkg);
++      if (byId === undefined) { byId = new Map(); this.sessionSources.set(loc.pkg, byId); }
++      byId.set(id, { def: value, token });
++      return () => {
++        const own = this.sessionSources.get(loc.pkg);
++        if (own?.get(id)?.token === token) { own.delete(id); if (own.size === 0) this.sessionSources.delete(loc.pkg); }
++      };
++    }, 'dshGo.sessionSource(' + id + ')');
++  }
++
+   #createService() {
+     const core = this;
+     const service = {
+@@ -445,6 +474,7 @@ export class NativeCore {
+       panel(id, def) { return core.#register(this?.ctx, "panels", id, def); },
+       strip(id, def) { return core.#register(this?.ctx, "strips", id, def); },
+       turnNote(id, def) { return core.#register(this?.ctx, "notes", id, def); },
++      sessionSource(id, def) { return core.sessionSource(this?.ctx, id, def); },
+       media(id, handler) { return core.#register(this?.ctx, "media", id, handler); },
+       micro(id, def) { return core.#register(this?.ctx, "micro", id, def); },
+       onCapability(handler) { return core.#register(this?.ctx, "capability", "events", handler); },
+diff --git a/runtime/bridge/dsh-go-bridge/lib/native/routes.js b/runtime/bridge/dsh-go-bridge/lib/native/routes.js
+index 2f88b7a..82d6b92 100644
+--- a/runtime/bridge/dsh-go-bridge/lib/native/routes.js
++++ b/runtime/bridge/dsh-go-bridge/lib/native/routes.js
+@@ -631,12 +631,99 @@ export function createNativeRoutes(core, { beginUsage = () => () => {} } = {}) {
+     feed.attach(sub, msg.rev);
+   }
+ 
++  // ---------------------------------------------------- session sources (v1.3)
++  // Remote sessions exported by a plugin (ctx.dshGo.sessionSource). The app
++  // lists them in its ordinary session drawer, so everything crossing this
++  // boundary is validated and truncated here.
++
++  const clampText = (value, cap) => typeof value === "string" ? Array.from(value).slice(0, cap).join("") : "";
++  const shortId = (value) => typeof value === "string" && value.length > 0 && value.length <= 300 ? value : "";
++
++  function sessionSourceOf(pkg, id) {
++    const entry = core.sessionSources?.get(pkg)?.get(id);
++    if (entry === undefined) fail(404, "not-found", "no such session source");
++    return entry.def;
++  }
++
++  async function sessionSourceRoute(req, res, url, path) {
++    const tail = path.slice(`${BASE}session-sources`.length);
++    if (tail === "" || tail === "/") {
++      if (req.method !== "GET") fail(405, "method-not-allowed", "GET required");
++      const sources = [];
++      for (const [pkg, byId] of core.sessionSources ?? []) for (const [id, entry] of byId) sources.push({ pkg, id, title: entry.def.title });
++      return sendJson(res, 200, { v: PROTOCOL, sources });
++    }
++    if (tail === "/list") {
++      if (req.method !== "GET") fail(405, "method-not-allowed", "GET required");
++      const def = sessionSourceOf(url.searchParams.get("pkg") ?? "", url.searchParams.get("id") ?? "");
++      const data = await def.list() ?? {};
++      const workspaces = (Array.isArray(data.workspaces) ? data.workspaces : []).slice(0, 80).map((w) => ({
++        id: shortId(w?.id), title: clampText(w?.title, 120), ...(typeof w?.path === "string" ? { path: clampText(w.path, 300) } : {}) })).filter((w) => w.id);
++      const states = new Set(["idle", "running", "waiting"]);
++      const sessions = (Array.isArray(data.sessions) ? data.sessions : []).slice(0, 200).map((s) => ({
++        id: shortId(s?.id), workspaceId: shortId(s?.workspaceId ?? ""), title: clampText(s?.title ?? "", 200),
++        state: states.has(s?.state) ? s.state : "idle", updatedAt: Number.isFinite(s?.updatedAt) ? Math.trunc(s.updatedAt) : 0,
++        ...(typeof s?.preview === "string" ? { preview: clampText(s.preview, 200) } : {}) })).filter((s) => s.id);
++      return sendJson(res, 200, { v: PROTOCOL, source: { pkg: url.searchParams.get("pkg"), id: url.searchParams.get("id"), title: def.title }, workspaces, sessions });
++    }
++    if (tail === "/open") {
++      if (req.method !== "GET") fail(405, "method-not-allowed", "GET required");
++      const sp = url.searchParams;
++      const def = sessionSourceOf(sp.get("pkg") ?? "", sp.get("id") ?? "");
++      const sessionId = shortId(sp.get("session") ?? "");
++      if (!sessionId) fail(400, "bad-request", "session is required");
++      if (typeof def.open !== "function") fail(409, "not-supported", "this session source cannot open sessions");
++      const data = await def.open(sessionId) ?? {};
++      const kinds = new Set(["user", "assistant", "tool", "notice"]);
++      const textBlock = (v) => {
++        if (!v || typeof v !== "object" || typeof v.text !== "string") return undefined;
++        const clipped = clampText(v.text, 8000);
++        return { text: clipped, ...(v.truncated === true || clipped.length < v.text.length ? { truncated: true } : {}) };
++      };
++      const items = (Array.isArray(data.items) ? data.items : []).slice(-300).map((it) => {
++        const input = textBlock(it?.input);
++        const output = textBlock(it?.output);
++        return {
++          kind: kinds.has(it?.kind) ? it.kind : "notice", text: clampText(it?.text ?? "", 8000),
++          ...(Number.isFinite(it?.time) ? { time: Math.trunc(it.time) } : {}),
++          ...(typeof it?.title === "string" ? { title: clampText(it.title, 200) } : {}),
++          ...(typeof it?.id === "string" ? { id: clampText(it.id, 200) } : {}),
++          ...(Number.isFinite(it?.seq) ? { seq: Math.trunc(it.seq) } : {}),
++          ...(typeof it?.turnId === "string" ? { turnId: clampText(it.turnId, 100) } : {}),
++          ...(it?.streaming === true ? { streaming: true } : {}),
++          ...(typeof it?.toolName === "string" ? { toolName: clampText(it.toolName, 200) } : {}),
++          ...(typeof it?.callId === "string" ? { callId: clampText(it.callId, 300) } : {}),
++          ...(["running", "ok", "error", "denied"].includes(it?.status) ? { status: it.status } : {}),
++          ...(["info", "warning", "error"].includes(it?.level) ? { level: it.level } : {}),
++          ...(input ? { input } : {}),
++          ...(output ? { output } : {}),
++        };
++      }).filter((it) => it.text !== "" || it.title !== undefined);
++      return sendJson(res, 200, { v: PROTOCOL, sessionId, title: clampText(data.title ?? "", 200),
++        ...(typeof data.workspaceId === "string" ? { workspaceId: data.workspaceId } : {}),
++        ...(typeof data.state === "string" ? { state: data.state } : {}), items });
++    }
++    if (tail === "/prompt") {
++      if (req.method !== "POST") fail(405, "method-not-allowed", "POST required");
++      const body = await readJsonBody(req, 32 * 1024);
++      if (!isPlainObject(body)) fail(400, "bad-request", "JSON object required");
++      const def = sessionSourceOf(typeof body.pkg === "string" ? body.pkg : "", typeof body.id === "string" ? body.id : "");
++      const sessionId = shortId(body.session); const text = clampText(body.text, 8000).trim();
++      if (!sessionId || !text) fail(400, "bad-request", "session and text are required");
++      if (typeof def.prompt !== "function") fail(409, "not-supported", "this session source cannot send prompts");
++      await def.prompt(sessionId, text);
++      return sendJson(res, 200, { v: PROTOCOL, ok: true });
++    }
++    fail(404, "route-not-found", "unknown session-source route");
++  }
++
+   // -------------------------------------------------------------- dispatch
+ 
+   /** Handles a /dsh-go/v1/<native route>; returns false for paths it does not own. */
+   async function handle(req, res, path, url) {
+     let route;
+     if (path === `${BASE}contributions`) route = () => contributions(req, res, url);
++    else if (path.startsWith(`${BASE}session-sources`)) route = () => sessionSourceRoute(req, res, url, path);
+     else if (path === `${BASE}invoke`) route = () => invoke(req, res);
+     else if (path.startsWith(`${BASE}files/`)) route = () => files.handle(req, res, url, path.slice(`${BASE}files/`.length));
+     else if (path.startsWith(`${BASE}views/`)) route = () => view(req, res, url, path.slice(`${BASE}views/`.length));
+@@ -670,4 +757,4 @@ export function createNativeRoutes(core, { beginUsage = () => () => {} } = {}) {
+   }
+ 
+   return { handle, upgrade, dispose, connections: () => conns.size };
+-}
++}
+\ No newline at end of file

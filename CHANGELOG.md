@@ -1,0 +1,35 @@
+# Changelog
+
+## 0.1.0 — 2026-12-15
+
+First public preparation.
+
+### Added
+
+- OIDC device-code login with DPoP-bound tokens (P-256), rotating refresh tokens, revocation.
+- DSH LLM provider `tokenworks` (shown in the chat model picker as
+  「中国科大 · 大模型公共服务平台」), streaming chat completions, reasoning effort,
+  tool calls, usage.
+- TokenWorks companion-v1 remote client: host discovery, enrollment (6-digit code),
+  end-to-end encrypted relay, session list/read/prompt.
+- Bundled @cloudbywu/dsh-ustc-iwan 0.1.8 host runtime (split proxy).
+- dsh-go v1.9.2 patch (`dsh-go-patch/`):
+  - bridge `ctx.dshGo.sessionSource(id, {title, list, open, prompt})` and the
+    `/dsh-go/v1/session-sources` HTTP routes;
+  - dsh_client session-source methods;
+  - the ordinary drawer's 「远程会话」 section (workspaces and sessions tagged 「远程」);
+  - RemoteSessionPage rendered with dsh-go's native chat components
+    (ChatHeader, UserBubble, AssistantMessage/MarkdownBody, ToolRow/ToolGroup,
+    NoticeRow, Composer).
+- Session-source item wire fields: `id, seq, time, turnId, streaming, toolName, callId,
+  status, input, output, level` (optional; bounded and validated by the bridge).
+
+### Known gaps
+
+- Remote sessions keep the last 30 items (no history paging).
+- companion-v1 does not translate reasoning; session-source does not map approvals,
+  questions, or turn statistics yet.
+- The richer tool fields were implemented but the test device did not reload the updated
+  plugin mapping (local import of the same version did not replace the old import record).
+- Prompt sending after the native Composer change was not re-tested; re-enrolment after
+  reinstall works via the 6-digit code.

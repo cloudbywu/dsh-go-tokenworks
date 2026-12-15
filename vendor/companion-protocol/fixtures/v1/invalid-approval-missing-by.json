@@ -1,0 +1,21 @@
+{
+  "name": "invalid-approval-missing-by",
+  "kind": "invalid",
+  "direction": "h2c",
+  "frame": {
+    "t": "evt",
+    "sub": 5,
+    "event": "item.update",
+    "data": {
+      "id": "i_45",
+      "seq": 45,
+      "rev": 2,
+      "time": 1794900000000,
+      "turnId": "t_7",
+      "kind": "approval",
+      "approvalId": "ap_9",
+      "callId": "c_3",
+      "state": "allowed"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "invalid-request-missing-method",
+  "kind": "invalid",
+  "direction": "c2h",
+  "frame": {"t": "req", "id": 1, "params": {}}
+}

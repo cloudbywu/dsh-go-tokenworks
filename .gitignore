@@ -1,0 +1,18 @@
+# Python / Node / editors
+node_modules/
+__pycache__/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local work logs, captures and analysis (not part of the public repository)
+notes/
+.publish/
+
+# Built artifacts live in GitHub Releases, not in git history
+dsh-go-patch/*.apk
+dsh-go-patch/*.tgz
+*.tgz
+dist/
+test/tmp-*
+

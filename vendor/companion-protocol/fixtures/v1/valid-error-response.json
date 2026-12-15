@@ -1,0 +1,16 @@
+{
+  "name": "valid-error-response",
+  "kind": "valid",
+  "direction": "h2c",
+  "frame": {
+    "t": "res",
+    "id": 4,
+    "ok": false,
+    "error": {
+      "code": "rate-limited",
+      "message": "Too many prompts",
+      "retryable": true,
+      "details": {"retryAfterMs": 1500}
+    }
+  }
+}

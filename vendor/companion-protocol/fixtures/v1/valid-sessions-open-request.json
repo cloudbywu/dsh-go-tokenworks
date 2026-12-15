@@ -1,0 +1,11 @@
+{
+  "name": "valid-sessions-open-request",
+  "kind": "valid",
+  "direction": "c2h",
+  "frame": {
+    "t": "req",
+    "id": 3,
+    "method": "sessions.open",
+    "params": {"sessionId": "s_1", "limit": 50, "sinceSeq": 42, "refresh": ["i_40", "i_41"]}
+  }
+}

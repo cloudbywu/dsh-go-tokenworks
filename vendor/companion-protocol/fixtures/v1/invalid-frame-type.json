@@ -1,0 +1,6 @@
+{
+  "name": "invalid-frame-type",
+  "kind": "invalid",
+  "direction": "h2c",
+  "frame": {"t": "auth", "deviceId": "not-a-companion-frame"}
+}

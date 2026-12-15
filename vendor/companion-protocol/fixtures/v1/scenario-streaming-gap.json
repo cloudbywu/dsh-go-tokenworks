@@ -1,0 +1,22 @@
+{
+  "name": "scenario-streaming-gap",
+  "kind": "scenario",
+  "direction": "c2h",
+  "steps": [
+    {"send": {"t": "req", "id": 1, "method": "sessions.open", "params": {"sessionId": "s_stream"}}},
+    {"receive": {"t": "res", "id": 1, "ok": true, "result": {
+      "sub": 5,
+      "mode": "snapshot",
+      "summary": {"id": "s_stream", "title": "流式输出", "workspaceId": "w_1", "state": "running", "pending": {"approvals": 0, "questions": 0}, "updatedAt": 1794900000000, "model": {"id": "m_1", "label": "DeepSeek V4"}},
+      "items": [{"id": "i_1", "seq": 1, "rev": 1, "time": 1794900000000, "turnId": "t_1", "kind": "assistant-message", "text": "A", "streaming": true}],
+      "hasMore": false
+    }}},
+    {"receive": {"t": "evt", "sub": 5, "event": "item.delta", "data": {"id": "i_1", "n": 0, "append": "B"}}},
+    {"expect": {"items": {"s_stream": [{"id": "i_1", "text": "AB", "streaming": true}]}}},
+    {"receive": {"t": "evt", "sub": 5, "event": "item.delta", "data": {"id": "i_1", "n": 2, "append": "X"}}},
+    {"receive": {"t": "evt", "sub": 5, "event": "item.delta", "data": {"id": "i_1", "n": 3, "append": "Y"}}},
+    {"expect": {"items": {"s_stream": [{"id": "i_1", "text": "AB", "streaming": true}]}}},
+    {"receive": {"t": "evt", "sub": 5, "event": "item.update", "data": {"id": "i_1", "seq": 1, "rev": 2, "time": 1794900000000, "turnId": "t_1", "kind": "assistant-message", "text": "ABCD", "streaming": false}}},
+    {"expect": {"items": {"s_stream": [{"id": "i_1", "rev": 2, "text": "ABCD", "streaming": false}]}}}
+  ]
+}

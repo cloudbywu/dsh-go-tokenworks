@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "TokenWorks",
+    "description": "Sign in to TokenWorks, use the university model gateway, and remotely control a TokenWorks desktop over the encrypted relay.",
+    "detail": "docs/DETAIL.md"
+  }
+}

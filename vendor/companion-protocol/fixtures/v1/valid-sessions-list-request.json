@@ -1,0 +1,11 @@
+{
+  "name": "valid-sessions-list-request",
+  "kind": "valid",
+  "direction": "c2h",
+  "frame": {
+    "t": "req",
+    "id": 2,
+    "method": "sessions.list",
+    "params": {"workspaceId": "w_1", "cursor": "next-page", "limit": 50}
+  }
+}

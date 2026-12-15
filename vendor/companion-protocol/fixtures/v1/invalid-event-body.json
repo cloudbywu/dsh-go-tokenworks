@@ -1,0 +1,7 @@
+{
+  "name": "invalid-event-body",
+  "kind": "invalid",
+  "direction": "h2c",
+  "frame": {"t": "evt", "sub": 5, "event": "sub.end", "data": {"reason": "shutdown"}},
+  "bodyHex": "00"
+}

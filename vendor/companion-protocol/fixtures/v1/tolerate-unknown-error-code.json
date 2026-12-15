@@ -1,0 +1,15 @@
+{
+  "name": "tolerate-unknown-error-code",
+  "kind": "tolerate",
+  "direction": "h2c",
+  "frame": {
+    "t": "res",
+    "id": 11,
+    "ok": false,
+    "error": {
+      "code": "future-unavailable",
+      "message": "A future condition occurred",
+      "details": {"opaque": true}
+    }
+  }
+}

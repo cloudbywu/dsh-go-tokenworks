@@ -1,0 +1,23 @@
+{
+  "name": "tampered-ciphertext",
+  "hostId": "OrhMt7FYt3ImB6qVChbNVYnsCb_2_EUu4JtbvQFZ1hw",
+  "hostStaticPrivate": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+  "hostStaticPublic": "07a37cbc142093c8b755dc1b10e86cb426374ad16aa853ed0bdfc0b2b86d1c7c",
+  "deviceEphemeralPrivate": "201f1e1d1c1b1a191817161514131211100f0e0d0c0b0a090807060504030201",
+  "hostEphemeralPrivate": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+  "message1": "0d799600f6ffaee2e121e6b8f7a05dc66874b51db3102d0d71f799a09cb4c461eebdb310c5f08c434cceb11febc47cc1",
+  "message2": "5fef13fc76023a9ee6ded987b6aa93958cdc2097ef9fc845d5319c9ca100d35efd6676251723df70f6b8f63b5c3e84a1",
+  "handshakeHash": "c65e61f2c46a59ff32606bfc6ace38986633029cf6c13d1418b7c4146b150500",
+  "devicePublicKey": "043988322ab9f52c7f11d5d1aa92a2ac0b00275bcad8e934682257323fda672482855b7389f116c19c0014311c3d57dc02001e3a0ec8bd90c797732034aacd9918",
+  "pairingNonce": "61ac5fb253b0cdac2a8bd4bb4daf73d49fdcdea6093c21d65f6affda91181adc",
+  "pairingCode": "721191",
+  "transport": [
+    {
+      "from": "device",
+      "plaintext": "61757468656e74696361746564207472616e73706f7274207061796c6f6164",
+      "ciphertext": "73000d679ba74fb89775154ad4d48fc7557493f0351efea2fb668e8963c810b3e4b6abb128fcf6f04b451f3e5a83d5",
+      "tamperedCiphertext": "73000d679ba74fb89775154ad4d48fc7557493f0351efea2fb668e8963c810b3e4b6abb128fcf6f04b451f3e5a83d4"
+    }
+  ],
+  "frames": []
+}

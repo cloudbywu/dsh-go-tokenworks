@@ -1,0 +1,16 @@
+{
+  "name": "valid-sessions-prompt",
+  "kind": "valid",
+  "direction": "c2h",
+  "frame": {
+    "t": "req",
+    "id": 4,
+    "method": "sessions.prompt",
+    "params": {
+      "requestId": "7d0d47f2-92e3-4f5b-b4b6-45f20ce527a3",
+      "sessionId": "s_1",
+      "mode": "queue",
+      "parts": [{"type": "text", "text": "继续整理参考文献"}]
+    }
+  }
+}

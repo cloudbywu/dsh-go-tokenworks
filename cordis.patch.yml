@@ -1,0 +1,4 @@
+# dsh-go-tokenworks: a Host bundle plus one native dsh-go panel surface.
+- insert:
+    - id: dsh-go-tokenworks
+      name: dsh-go-tokenworks

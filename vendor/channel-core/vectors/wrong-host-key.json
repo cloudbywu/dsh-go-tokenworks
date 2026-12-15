@@ -1,0 +1,11 @@
+{
+  "name": "wrong-host-key",
+  "hostId": "OrhMt7FYt3ImB6qVChbNVYnsCb_2_EUu4JtbvQFZ1hw",
+  "hostStaticPrivate": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+  "hostStaticPublic": "07a37cbc142093c8b755dc1b10e86cb426374ad16aa853ed0bdfc0b2b86d1c7c",
+  "wrongHostStaticPublic": "b0d08f35b4683381489afb32825e59152d47d19bc9e050d6d5a954984c9d1e2c",
+  "deviceEphemeralPrivate": "201f1e1d1c1b1a191817161514131211100f0e0d0c0b0a090807060504030201",
+  "hostEphemeralPrivate": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+  "message1": "0d799600f6ffaee2e121e6b8f7a05dc66874b51db3102d0d71f799a09cb4c4610276540f0214a8877700652c6e890a05",
+  "expectFailure": "host-message1"
+}

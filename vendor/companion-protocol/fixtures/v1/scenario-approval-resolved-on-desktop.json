@@ -1,0 +1,23 @@
+{
+  "name": "scenario-approval-resolved-on-desktop",
+  "kind": "scenario",
+  "direction": "c2h",
+  "steps": [
+    {"send": {"t": "req", "id": 1, "method": "approvals.watch", "params": {}}},
+    {"receive": {"t": "res", "id": 1, "ok": true, "result": {
+      "sub": 7,
+      "items": [{"id": "ap_9", "sessionId": "s_1", "sessionTitle": "整理论文", "callId": "c_3", "toolName": "shell", "category": "command", "title": "运行命令", "detail": {"text": "pytest", "truncated": false}, "reason": "需要机主确认", "createdAt": 1794900000000}]
+    }}},
+    {"send": {"t": "req", "id": 2, "method": "questions.watch", "params": {}}},
+    {"receive": {"t": "res", "id": 2, "ok": true, "result": {
+      "sub": 8,
+      "items": [{"id": "q_4", "sessionId": "s_1", "sessionTitle": "整理论文", "late": false, "questions": [{"id": "q1", "question": "使用哪种格式？", "detail": "", "options": [{"id": "o1", "label": "GB/T 7714"}], "multiSelect": false, "allowCustom": true}], "createdAt": 1794900000000}]
+    }}},
+    {"expect": {"approvals": ["ap_9"], "questions": ["q_4"]}},
+    {"receive": {"t": "evt", "sub": 7, "event": "approval.resolved", "data": {"id": "ap_9", "outcome": "allowed", "by": "desktop"}}},
+    {"expect": {"approvals": [], "questions": ["q_4"]}},
+    {"receive": {"t": "evt", "sub": 8, "event": "question.update", "data": {"id": "q_4", "sessionId": "s_1", "sessionTitle": "整理论文", "late": true, "questions": [{"id": "q1", "question": "使用哪种格式？", "detail": "", "options": [{"id": "o1", "label": "GB/T 7714"}], "multiSelect": false, "allowCustom": true}], "createdAt": 1794900000000}}},
+    {"receive": {"t": "evt", "sub": 8, "event": "question.resolved", "data": {"id": "q_4", "by": "desktop"}}},
+    {"expect": {"approvals": [], "questions": []}}
+  ]
+}

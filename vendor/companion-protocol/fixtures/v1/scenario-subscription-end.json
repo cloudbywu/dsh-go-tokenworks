@@ -1,0 +1,19 @@
+{
+  "name": "scenario-subscription-end",
+  "kind": "scenario",
+  "direction": "c2h",
+  "steps": [
+    {"send": {"t": "req", "id": 1, "method": "sessions.open", "params": {"sessionId": "s_1"}}},
+    {"receive": {"t": "res", "id": 1, "ok": true, "result": {
+      "sub": 5,
+      "mode": "snapshot",
+      "summary": {"id": "s_1", "title": "订阅结束", "workspaceId": "w_1", "state": "idle", "pending": {"approvals": 0, "questions": 0}, "updatedAt": 1794900000000, "model": {"id": "m_1", "label": "DeepSeek V4"}},
+      "items": [{"id": "i_1", "seq": 1, "rev": 1, "time": 1794900000000, "turnId": "t_1", "kind": "notice", "level": "info", "text": "已有内容"}],
+      "hasMore": false
+    }}},
+    {"receive": {"t": "evt", "sub": 5, "event": "future.progress", "data": {"opaque": [1, 2, 3]}}},
+    {"receive": {"t": "evt", "sub": 5, "event": "sub.end", "data": {"reason": "shutdown"}}},
+    {"receive": {"t": "evt", "sub": 5, "event": "item.add", "data": {"id": "i_2", "seq": 2, "rev": 1, "time": 1794900000001, "turnId": "t_2", "kind": "notice", "level": "error", "text": "订阅结束后不能出现"}}},
+    {"expect": {"items": {"s_1": [{"id": "i_1", "kind": "notice", "text": "已有内容"}]}}}
+  ]
+}

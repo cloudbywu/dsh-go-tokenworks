@@ -1,0 +1,17 @@
+{
+  "name": "valid-hello-request",
+  "kind": "valid",
+  "direction": "c2h",
+  "frame": {
+    "t": "req",
+    "id": 1,
+    "method": "hello",
+    "params": {
+      "supportedMajors": [1],
+      "minor": 0,
+      "client": {"platform": "android", "appVersion": "0.1.0", "deviceName": "小王的手机"},
+      "capabilities": ["sessions.list", "sessions.follow", "approvals"],
+      "locale": "zh-CN"
+    }
+  }
+}

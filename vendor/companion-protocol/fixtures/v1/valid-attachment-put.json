@@ -1,0 +1,19 @@
+{
+  "name": "valid-attachment-put",
+  "kind": "valid",
+  "direction": "c2h",
+  "frame": {
+    "t": "req",
+    "id": 5,
+    "method": "attachments.put",
+    "params": {
+      "requestId": "ba3141f0-a3d3-4f0c-a798-b1fd0703b276",
+      "name": "图.png",
+      "mediaType": "image/png",
+      "size": 4,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "bodyHex": "89504e47"
+}

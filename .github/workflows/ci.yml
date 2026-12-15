@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Unit tests (no external TokenWorks checkout)
+        run: node --test test/auth.test.mjs test/adapter.test.mjs test/remote-unit.test.mjs
+      - name: Package dry run
+        run: npm pack --dry-run
+
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify lock file and patch checksum
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const crypto = require('crypto');
+          const lock = JSON.parse(fs.readFileSync('dsh-go-patch/dsh-go.lock.json', 'utf8'));
+          const bytes = fs.readFileSync('dsh-go-patch/' + lock.patch);
+          const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+          if (sha !== lock.patchSha256 || bytes.length !== lock.patchBytes) {
+            console.error('patch checksum mismatch', sha, bytes.length);
+            process.exit(1);
+          }
+          console.log('patch sha256 ok:', sha);
+          NODE
+      - name: Apply patch to locked dsh-go commit
+        run: |
+          git init dsh-go
+          git -C dsh-go remote add origin https://github.com/ccch1mneyyy/dsh-go.git
+          git -C dsh-go fetch --depth 1 origin a043d6df6afbe773ac643c2e166096b5beec5675
+          git -C dsh-go checkout FETCH_HEAD
+          git -C dsh-go apply "$GITHUB_WORKSPACE/dsh-go-patch/0001-remote-session-source.patch"
+          git -C dsh-go diff --stat

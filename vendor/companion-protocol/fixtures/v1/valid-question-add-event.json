@@ -1,0 +1,28 @@
+{
+  "name": "valid-question-add-event",
+  "kind": "valid",
+  "direction": "h2c",
+  "frame": {
+    "t": "evt",
+    "sub": 8,
+    "event": "question.add",
+    "data": {
+      "id": "q_4",
+      "sessionId": "s_1",
+      "sessionTitle": "整理第三章参考文献",
+      "late": false,
+      "questions": [{
+        "id": "q1",
+        "question": "参考文献用哪种格式？",
+        "detail": "",
+        "options": [
+          {"id": "o1", "label": "GB/T 7714", "description": "国内学位论文常用"},
+          {"id": "o2", "label": "APA"}
+        ],
+        "multiSelect": false,
+        "allowCustom": true
+      }],
+      "createdAt": 1794900000000
+    }
+  }
+}

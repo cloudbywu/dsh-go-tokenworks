@@ -1,0 +1,33 @@
+{
+  "name": "scenario-snapshot-replaces-stale-items",
+  "kind": "scenario",
+  "direction": "c2h",
+  "steps": [
+    {"send": {"t": "req", "id": 1, "method": "sessions.open", "params": {"sessionId": "s_1"}}},
+    {"receive": {"t": "res", "id": 1, "ok": true, "result": {
+      "sub": 5,
+      "mode": "snapshot",
+      "summary": {"id": "s_1", "title": "快照", "workspaceId": "w_1", "state": "running", "pending": {"approvals": 0, "questions": 0}, "updatedAt": 1794900000000, "model": {"id": "m_1", "label": "DeepSeek V4"}},
+      "items": [
+        {"id": "i_1", "seq": 1, "rev": 1, "time": 1794900000000, "turnId": "t_1", "kind": "assistant-message", "text": "旧快照条目", "streaming": false},
+        {"id": "i_2", "seq": 2, "rev": 1, "time": 1794900000001, "turnId": "t_1", "kind": "tool-call", "callId": "c_1", "toolName": "shell", "title": "运行测试", "status": "running"}
+      ],
+      "hasMore": true
+    }}},
+    {"send": {"t": "req", "id": 2, "method": "unsubscribe", "params": {"sub": 5}}},
+    {"receive": {"t": "res", "id": 2, "ok": true, "result": {}}},
+    {"send": {"t": "req", "id": 3, "method": "sessions.open", "params": {"sessionId": "s_1"}}},
+    {"receive": {"t": "res", "id": 3, "ok": true, "result": {
+      "sub": 6,
+      "mode": "snapshot",
+      "summary": {"id": "s_1", "title": "快照", "workspaceId": "w_1", "state": "waiting", "pending": {"approvals": 1, "questions": 0}, "updatedAt": 1794900000010, "model": {"id": "m_1", "label": "DeepSeek V4"}},
+      "items": [{"id": "i_2", "seq": 2, "rev": 2, "time": 1794900000001, "turnId": "t_1", "kind": "tool-call", "callId": "c_1", "toolName": "shell", "title": "运行测试", "status": "ok"}],
+      "hasMore": false
+    }}},
+    {"receive": {"t": "evt", "sub": 6, "event": "item.update", "data": {"id": "i_2", "seq": 2, "rev": 1, "time": 1794900000001, "turnId": "t_1", "kind": "tool-call", "callId": "c_1", "toolName": "shell", "title": "运行测试", "status": "running"}}},
+    {"expect": {
+      "sessions": {"s_1": {"state": "waiting"}},
+      "items": {"s_1": [{"id": "i_2", "rev": 2, "status": "ok"}]}
+    }}
+  ]
+}

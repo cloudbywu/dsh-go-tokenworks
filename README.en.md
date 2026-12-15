@@ -1,0 +1,89 @@
+# dsh-go-tokenworks
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+A community plugin for [dsh-go](https://github.com/ccch1mneyyy/dsh-go): sign in with a
+university account, use the university model gateway inside dsh-go, and connect to the
+TokenWorks desktop over an end-to-end encrypted relay. Remote workspaces and sessions are
+listed in dsh-go's ordinary conversation drawer with a 远程 ("remote") tag and open in
+dsh-go's **native chat UI**.
+
+> Unofficial project. Not affiliated with the university, TokenWorks, or the dsh-go project.
+> Use it only with accounts and services you are authorised to use.
+
+## Repository layout
+
+- `lib/` — the dsh-go plugin (OIDC device-code + DPoP login, LLM adapter, companion client,
+  bundled iWAN host runtime, session-source HTTP routes).
+- `dsh-go-patch/` — a source diff locked to dsh-go v1.9.2 (commit
+  `a043d6df6afbe773ac643c2e166096b5beec5675`): the remote session-source API, routes,
+  dsh_client methods, the 「远程会话」 drawer section, and the native RemoteSessionPage.
+- `vendor/` — third-party runtimes with their licenses.
+- `docs/` — details, verification log, third-party notices, publishing notes.
+
+## Features
+
+- A DSH LLM provider `tokenworks` exposed as「中国科大 · 大模型公共服务平台」in the chat model
+  picker. Streaming, tool calls, reasoning efforts, usage.
+  The Settings → 模型 channel counter does **not** include plugin-registered providers, so it
+  may say "0 available" while the provider works from the chat model picker.
+- Remote TokenWorks desktop sessions: pairing with a 6-digit code, encrypted relay, workspaces
+  and sessions shown in the normal drawer with the 远程 tag, opened with native markdown
+  rendering, native tool rows and the native composer.
+- Bundled @cloudbywu/dsh-ustc-iwan host runtime (local split proxy on 127.0.0.1:18118).
+- OIDC device authorization (no password in the app), DPoP-bound tokens, rotating refresh
+  tokens, revocation on logout; the personal model key stays in memory.
+
+## Install
+
+Download from [Releases](https://github.com/cloudbywu/dsh-go-tokenworks/releases):
+
+- `dsh-go-tokenworks-0.1.0.tgz` — the plugin; in dsh-go: Settings → Plugins → import local →
+  choose the tgz → install → restart the engine.
+- `dsh-go-1.9.2-arm64-remote-session-source.apk` — the patched dsh-go 1.9.2 APK for Android
+  arm64 (debug-signed; uninstall the official app first, which clears its data).
+- The patch and the lock file are also in `dsh-go-patch/` for building it yourself with
+  Flutter 3.47.7.
+
+After restart, the 「词元工坊」 capsule/status strip appears above the composer, and the two
+panels (「词元工坊」, 「词元远程」) are under All features. Log in from the panel, then pick the
+model from the chat's top-right model button (not from Settings → 模型).
+
+Connect a desktop: TokenWorks desktop → Settings → Remote control → allow the mobile app;
+dsh-go → All features → 词元远程 → refresh → pick the computer → request trust → compare the
+6-digit code on the desktop → Trust. Connected workspaces/sessions then show up in the
+conversation drawer with the 远程 tag.
+
+## Known limitations
+
+- Remote sessions fetch only the latest 30 items; no history paging.
+- The companion protocol does not translate reasoning; session-source does not yet map
+  approvals/questions or turn statistics.
+- Tool input/output enrichment is implemented but was not successfully reloaded on the test
+  device yet; without it, tool rows fall back to `tool · <title>` with a description-only
+  argument panel.
+- Manual remote connection only (no auto-reconnect/push).
+- iWAN only ships a host runtime plus the native login step in the panel (no web settings UI).
+- Secret keys live in 0600 files in the app-private PRoot directory (no Android Keystore).
+- The adapter declares text input only; `openai-responses` models are skipped.
+- The APK is debug-signed; uninstalling the official app clears app data.
+
+## Development
+
+```sh
+node --test test/auth.test.mjs test/adapter.test.mjs test/remote-unit.test.mjs
+node --test test/*.test.mjs   # all 14; companion-e2e needs local TokenWorks sources/relay
+npm pack
+git clone https://github.com/ccch1mneyyy/dsh-go && cd dsh-go
+git checkout a043d6df6afbe773ac643c2e166096b5beec5675
+git apply ../dshgo-tokenwork-plugin/dsh-go-patch/0001-remote-session-source.patch
+```
+
+See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the recorded test and device results,
+[docs/DETAIL.md](docs/DETAIL.md) for details, and [dsh-go-patch/README.md](dsh-go-patch/README.md)
+for build requirements and the wire contract.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Third-party components and licenses are listed in
+[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).

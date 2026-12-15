@@ -1,0 +1,40 @@
+{
+  "name": "scenario-reconnect-delta",
+  "kind": "scenario",
+  "direction": "c2h",
+  "steps": [
+    {"send": {"t": "req", "id": 1, "method": "sessions.open", "params": {"sessionId": "s_1", "limit": 50}}},
+    {"receive": {"t": "res", "id": 1, "ok": true, "result": {
+      "sub": 5,
+      "mode": "snapshot",
+      "summary": {"id": "s_1", "title": "整理论文", "workspaceId": "w_1", "state": "running", "pending": {"approvals": 0, "questions": 0}, "updatedAt": 1794900000000, "model": {"id": "m_1", "label": "DeepSeek V4"}},
+      "items": [
+        {"id": "i_40", "seq": 40, "rev": 1, "time": 1794900000000, "turnId": "t_7", "kind": "tool-call", "callId": "c_3", "toolName": "shell", "title": "运行命令 pytest", "status": "running"},
+        {"id": "i_41", "seq": 41, "rev": 1, "time": 1794900000001, "turnId": "t_7", "kind": "assistant-message", "text": "保留到重连之后", "streaming": false}
+      ],
+      "hasMore": false
+    }}},
+    {"send": {"t": "req", "id": 2, "method": "unsubscribe", "params": {"sub": 5}}},
+    {"receive": {"t": "res", "id": 2, "ok": true, "result": {}}},
+    {"send": {"t": "req", "id": 3, "method": "sessions.open", "params": {"sessionId": "s_1", "sinceSeq": 41, "refresh": ["i_40"]}}},
+    {"receive": {"t": "res", "id": 3, "ok": true, "result": {
+      "sub": 6,
+      "mode": "delta",
+      "summary": {"id": "s_1", "title": "整理论文", "workspaceId": "w_1", "state": "running", "pending": {"approvals": 0, "questions": 0}, "updatedAt": 1794900000010, "model": {"id": "m_1", "label": "DeepSeek V4"}},
+      "items": [
+        {"id": "i_40", "seq": 40, "rev": 2, "time": 1794900000000, "turnId": "t_7", "kind": "tool-call", "callId": "c_3", "toolName": "shell", "title": "运行命令 pytest", "status": "ok", "output": {"text": "12 passed", "truncated": false}},
+        {"id": "i_42", "seq": 42, "rev": 1, "time": 1794900000002, "turnId": "t_8", "kind": "assistant-message", "text": "断线期间的新条目", "streaming": false}
+      ]
+    }}},
+    {"expect": {
+      "sessions": {"s_1": {"state": "running"}},
+      "items": {"s_1": [
+        {"id": "i_40", "rev": 2, "kind": "tool-call", "status": "ok"},
+        {"id": "i_41", "rev": 1, "kind": "assistant-message", "text": "保留到重连之后"},
+        {"id": "i_42", "rev": 1, "kind": "assistant-message", "text": "断线期间的新条目"}
+      ]},
+      "approvals": [],
+      "questions": []
+    }}
+  ]
+}

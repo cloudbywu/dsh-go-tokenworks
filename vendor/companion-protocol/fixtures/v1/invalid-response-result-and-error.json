@@ -1,0 +1,12 @@
+{
+  "name": "invalid-response-result-and-error",
+  "kind": "invalid",
+  "direction": "h2c",
+  "frame": {
+    "t": "res",
+    "id": 1,
+    "ok": true,
+    "result": {},
+    "error": {"code": "internal", "message": "conflicting shape"}
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "invalid-response-missing-result",
+  "kind": "invalid",
+  "direction": "h2c",
+  "frame": {"t": "res", "id": 1, "ok": true}
+}

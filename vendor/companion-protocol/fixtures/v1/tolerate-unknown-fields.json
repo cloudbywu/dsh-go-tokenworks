@@ -1,0 +1,19 @@
+{
+  "name": "tolerate-unknown-fields",
+  "kind": "tolerate",
+  "direction": "c2h",
+  "frame": {
+    "t": "req",
+    "id": 10,
+    "method": "hello",
+    "params": {
+      "supportedMajors": [1],
+      "minor": 0,
+      "client": {"platform": "ios", "appVersion": "1.0.0", "deviceName": "iPhone", "futureClient": {"theme": "dark"}},
+      "capabilities": ["sessions.list", "future.capability"],
+      "locale": "zh-CN",
+      "futureParams": [null, true, 7]
+    },
+    "futureFrame": "retained"
+  }
+}
