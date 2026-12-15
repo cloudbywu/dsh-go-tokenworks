@@ -4,7 +4,7 @@
 
 ## 自带插件 APK（2026-12-15 晚）
 
-- 构建：Flutter 3.47.7，`--build-number 1797263001`、`--dart-define=DSH_APP_VERSION=1.9.2+1797263001`。
+- 构建（最新）：Flutter 3.47.7，`--build-number 1797263003`、`--dart-define=DSH_APP_VERSION=1.9.2+1797263003`。
 - 同签名覆盖安装旧补丁 APK 成功。设置 → 诊断 → 运行环境 的「内置版本 / 已安装版本」均为
   `r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw1`。
 - 设置 → 插件 → 已安装 显示「词元工坊 0.1.0」，详情「原生界面 正常」；作为 shipped bundle 不提供卸载。
@@ -23,9 +23,13 @@
   点「登录 ustc-iwan」→ 词元工坊 →「开始 iWAN 登录」→ 浏览器 iWAN 授权 → 「使用以下账号继续」→
   「请点击下方按钮打开应用」→ 长按复制链接地址 → 回面板粘贴 →「提交 iWAN 回调链接」→
   「iWAN 登录状态：done」/「校园网代理：… iWAN 已连接」。返回后 onboarding 结束，进入主页。
-- 模型调用（iWAN 已连接）：V4.1 Flash · 线路 1，思考深度中，发送 "Say hi in one short sentence." →
-  **4.1 秒，1 步，16.8K tokens；回复 "Hi! How can I help you today?"，本轮已完成**。
-  反例：同一账号在 iWAN 未连接时发送该消息会「请求失败，正在重试（1/5）」；配置 iWAN 成功后重试成功。
+- 模型调用（iWAN 已连接）：V4.1 Flash · 线路 1，思考深度中。
+  - 1797263002：发送 "Say hi in one short sentence." → **4.1 秒，1 步，16.8K tokens；回复
+    "Hi! How can I help you today?"，本轮已完成**。
+  - 1797263003（走完新的 iWAN-choice 流程后）：第一次发送后等 49 秒仍未出首字，被手动停止；确认
+    iWAN 仍为 done 后重发 "Say hi again." → **8.8 秒，1 步，16.8K tokens；回复 "Hi!"，本轮已完成**。
+    词元计划的首字等待时间可能较长，应多等一会，不要过早停止。
+  - 反例：同一账号在 iWAN 未连接时发送该消息会「请求失败，正在重试（1/5）」；配置 iWAN 成功后重试成功。
 
 ## 自动测试
 
