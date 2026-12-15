@@ -21,6 +21,8 @@ First public preparation.
   - RemoteSessionPage rendered with dsh-go's native chat components
     (ChatHeader, UserBubble, AssistantMessage/MarkdownBody, ToolRow/ToolGroup,
     NoticeRow, Composer).
+- The patched Android APK now embeds dsh-go-tokenworks 0.1.0 in its runtime rootfs
+  and auto-enables it for the web profile on first launch (runtimeVersion suffix `-tw1`).
 - Session-source item wire fields: `id, seq, time, turnId, streaming, toolName, callId,
   status, input, output, level` (optional; bounded and validated by the bridge).
 

@@ -2,6 +2,17 @@
 
 2026-12-15 (Asia/Shanghai)。本文件不包含账号姓名、学号、设备序列号或主机名。
 
+## 自带插件 APK（2026-12-15 晚）
+
+- 构建：Flutter 3.47.7，`--build-number 1797263001`、`--dart-define=DSH_APP_VERSION=1.9.2+1797263001`。
+- 同签名覆盖安装旧补丁 APK 成功。设置 → 诊断 → 运行环境 的「内置版本 / 已安装版本」均为
+  `r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw1`。
+- 设置 → 插件 → 已安装 显示「词元工坊 0.1.0」，详情「原生界面 正常」；作为 shipped bundle 不提供卸载。
+  未手动导入 tgz 就出现「词元工坊 · 已登录」胶囊和「来自词元工坊」状态条。
+- 空 DSH_HOME 模拟首启：运行 rootfs 的 `/opt/dsh-go/local-web.mjs --profile web` 后，profile 的
+  `dsh.profile.bundles` 和 `dependencies` 自动含 `dsh-go-tokenworks`；`loadProfileDirectory`
+  返回该层且 `skippedBundles=[]`。
+
 ## 自动测试
 
 `node --test test/*.test.mjs` — 14 项全过。

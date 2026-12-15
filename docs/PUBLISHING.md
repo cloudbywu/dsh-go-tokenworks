@@ -19,8 +19,9 @@ node --test test/auth.test.mjs test/adapter.test.mjs test/remote-unit.test.mjs
 ```
 
 The large Android APK (>100 MB) is never committed to git; it is uploaded as a release
-asset. The 267.5 MB debug-signed APK is built from the dsh-go v1.9.2 commit in the lock file
-with the patch applied; see `dsh-go-patch/README.md`.
+asset. The debug-signed APK is built from the dsh-go v1.9.2 commit in the lock file with
+the patch applied and **with dsh-go-tokenworks 0.1.0 embedded in its runtime rootfs**; see
+`dsh-go-patch/README.md`.
 
 ## Commands (run only after owner approval)
 

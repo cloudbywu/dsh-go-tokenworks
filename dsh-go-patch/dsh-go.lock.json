@@ -19,8 +19,8 @@
   },
   "build": {
     "flutter": "3.47.7",
-    "dart": "3.13.4",
-    "command": "flutter build apk --release --flavor arm64 --target-platform android-arm64 --build-name 1.9.2 --build-number 1797263000 --dart-define=DSH_APP_VERSION=1.9.2+1797263000 --dart-define-from-file=../tooling/star-prompt-on.json",
-    "note": "Release build was signed with the debug key because no key.properties (official key) was available. Windows needed kotlin.incremental=false for Gradle to build; that setting is not part of this patch."
+    "dart": "3.13.5",
+    "command": "flutter build apk --release --flavor arm64 --target-platform android-arm64 --build-name 1.9.2 --build-number 1797263001 --dart-define=DSH_APP_VERSION=1.9.2+1797263001 --dart-define-from-file=../tooling/star-prompt-on.json",
+    "note": "Release build was signed with the debug key because no key.properties (official key) was available. Windows needed kotlin.incremental=false for Gradle to build; that setting is not part of this patch. This APK also carries dsh-go-tokenworks 0.1.0 inside the runtime rootfs (runtimeVersion suffix -tw1)."
   }
 }

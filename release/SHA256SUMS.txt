@@ -1,4 +1,4 @@
 74e92700670ffb9b0a1a23074712e1d26e358acde780604ada31e796034bbacf  dsh-go-tokenworks-0.1.0.tgz
-4d18122204667efbc7e78d9b78862d3bf4c28a9b77979005ae884d6a052c848b  dsh-go-1.9.2-arm64-remote-session-source.apk
+0cd6c2cde721f83a7d3f6fd039d97c2c7d0512a685f074ff2b6f6240e06fe129  dsh-go-1.9.2-arm64-remote-session-source.apk
 c97b9c0d873a0b460f59744f860669332a607ef75e0180e8cb3c113d1105ee05  0001-remote-session-source.patch
-5fc6ad54d0371708c6cf8d8fb386b1f052dbff3624e6fa36d6d4c7eb82f4fdf3  dsh-go.lock.json
+a7c4f3c69cecc471cb1a66612048cdfe647a87f46f7e9fdbae6f8f1b322dd01b  dsh-go.lock.json

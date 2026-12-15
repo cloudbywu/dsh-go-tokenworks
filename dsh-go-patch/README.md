@@ -75,6 +75,23 @@ flutter build apk --release --flavor arm64 --target-platform android-arm64 \
   `kotlin.incremental=false`（本机环境设置，不是补丁的一部分）。
 - 没有官方签名密钥时 Flutter 用 debug 签名，只能卸载旧 App 后安装（App 数据会清空）。
 
+## 补丁 APK 已内置插件（2026-12-15 晚）
+
+`dsh-go-1.9.2-arm64-remote-session-source.apk`（versionCode `1797263001`）在 rootfs 里内置了
+`dsh-go-tokenworks 0.1.0`，首启即可用，不必「从本地导入」tgz：
+
+- `/opt/dsh/node_modules/dsh-go-tokenworks/`：插件包（`lib`、`vendor`、`locale`、`docs`、`cordis.patch.yml` …）。
+- `/opt/dsh/node_modules/@deepseek-ai/dsh/package.json`：把 `dsh-go-tokenworks: 0.1.0` 列入
+  installation 的 dependencies（标记为 shipped bundle；插件详情没有卸载入口）。
+- `/opt/dsh-go/local-web.mjs`：在 web profile 初始化/启动后，保证 `dsh.profile.bundles` 与
+  `dependencies` 都包含 `dsh-go-tokenworks`（旧 profile 也补上）。
+- `etc/dsh-app/runtime.json` 与 `runtime/out/arm64-v8a/assets/runtime/manifest.json`：
+  `runtimeVersion` 升为 `r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw1`；
+  rootfs 的 sha / bytes / entries 已重算。
+
+同签名的旧版补丁 APK 可直接覆盖安装（versionCode 1797263001）；runtimeVersion 提升会触发 runtime
+升级，用户数据（登录、设置）保留。真机结果记在 `../docs/VERIFICATION.md`。
+
 ## 配套插件
 
 `dsh-go-tokenworks` 0.1.0 里：
