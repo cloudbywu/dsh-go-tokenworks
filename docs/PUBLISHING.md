@@ -1,5 +1,22 @@
 # Publishing notes (maintainer)
 
+## License and source checklist for future releases
+
+- Check that the TGZ and embedded plugin both include the current `LICENSE`,
+  `package.json` (`AGPL-3.0-only`), `docs/THIRD-PARTY.md` and vendor notices.
+- Credit [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) and its author
+  [ccch1mneyyy](https://github.com/ccch1mneyyy) in the release and the app's About screen.
+  Describe changes and their dates. Keep the original file notices.
+- Provide corresponding source for the exact distributed version, including the
+  upstream revision, patches, build scripts and any runtime changes. Check
+  [AGPL sections 5, 6 and 13](../LICENSE) for distribution and network use.
+- Before redistributing a modified app, replace upstream branding and restricted
+  artwork or obtain permission under the [asset terms](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md).
+  Check the [third-party notices](THIRD-PARTY.md) separately.
+- Use a new version and tag. Keep the checksums, files and grants of previous releases intact.
+
+## Historical v0.1.0 publishing procedure
+
 The public repository has been staged locally. **Nothing is pushed until the owner gives
 permission.** This page records the intended steps.
 

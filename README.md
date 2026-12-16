@@ -1,13 +1,14 @@
 # dsh-go-tokenworks
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
 
 [dsh-go](https://github.com/ccch1mneyyy/dsh-go) 的 **词元工坊（TokenWorks）** 插件：用学校账号登录，
 把学校大模型公共服务平台的模型接进 dsh-go；并通过加密中继连接 TokenWorks 桌面端，
 把它的工作区、会话带「远程」标签放进 dsh-go 的普通「对话列表」，用 **dsh-go 原生聊天界面**打开。
 
-> 非官方社区项目，与学校、TokenWorks 或 dsh-go 项目没有隶属关系。请只用于你有权使用的账号与服务，
-> 并遵守学校/平台的使用规定。
+> 本项目是非官方社区项目。应用补丁基于 [ccch1mneyyy](https://github.com/ccch1mneyyy) 开发的
+> [DSH Go](https://github.com/ccch1mneyyy/dsh-Go)，增加了词元远程会话、本地历史和科大登录引导。
+> 请只用于你有权使用的账号与服务，并遵守学校和平台的使用规定。
 
 ## 仓库里有什么
 
@@ -155,4 +156,13 @@ npm pack                      # 生成 dsh-go-tokenworks-0.1.0.tgz
 
 ## 许可
 
-MIT（见 [LICENSE](LICENSE)）。第三方组件及许可证见 [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md)。
+Copyright © 2026 dsh-go-tokenworks contributors
+
+除另有声明的文件和组件外，本项目自有代码按 [GNU Affero 通用公共许可证第 3 版](LICENSE)
+（`AGPL-3.0-only`）发布。[项目源码](https://github.com/cloudbywu/dsh-go-tokenworks)包含插件、
+[上游版本锁和补丁](dsh-go-patch/)及[构建说明](dsh-go-patch/README.md)。
+
+上游 SDK、示例和第三方组件保留各自的许可与署名，详见[第三方声明](docs/THIRD-PARTY.md)。
+DSH Go 名称、标识及吉祥物不在 AGPL 授权范围内，发布修改版前请按
+[上游素材条款](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md)处理。
+此前已按 MIT 发布的插件版本保留当时的授权。

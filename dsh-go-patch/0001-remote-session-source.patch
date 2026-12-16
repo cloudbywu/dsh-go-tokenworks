@@ -2226,12 +2226,12 @@ index 66cd5e4..a2931c2 100644
    readonly caps: Caps
 diff --git a/app/lib/ui/shell/remote_sessions_section.dart b/app/lib/ui/shell/remote_sessions_section.dart
 new file mode 100644
-index 0000000..d5fc622
+index 0000000..1c5bf8f
 --- /dev/null
 +++ b/app/lib/ui/shell/remote_sessions_section.dart
 @@ -0,0 +1,308 @@
 +// SPDX-FileCopyrightText: 2026 dsh-go-tokenworks contributors
-+// SPDX-License-Identifier: MIT
++// SPDX-License-Identifier: AGPL-3.0-only
 +//
 +// Remote session sources (bridge v1.3): sessions a plugin exports show up in
 +// the ordinary drawer, tagged 远程, and open in a normal conversation page
@@ -2540,10 +2540,13 @@ index 0000000..d5fc622
 +}
 diff --git a/app/test/shell/remote_sessions_section_test.dart b/app/test/shell/remote_sessions_section_test.dart
 new file mode 100644
-index 0000000..6d4fac2
+index 0000000..2951980
 --- /dev/null
 +++ b/app/test/shell/remote_sessions_section_test.dart
-@@ -0,0 +1,429 @@
+@@ -0,0 +1,432 @@
++// SPDX-FileCopyrightText: 2026 dsh-go-tokenworks contributors
++// SPDX-License-Identifier: AGPL-3.0-only
++
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -2975,10 +2978,13 @@ index 0000000..6d4fac2
 +}
 diff --git a/app/lib/state/remote_sessions.dart b/app/lib/state/remote_sessions.dart
 new file mode 100644
-index 0000000..c3d429d
+index 0000000..2d16b5e
 --- /dev/null
 +++ b/app/lib/state/remote_sessions.dart
-@@ -0,0 +1,246 @@
+@@ -0,0 +1,249 @@
++// SPDX-FileCopyrightText: 2026 dsh-go-tokenworks contributors
++// SPDX-License-Identifier: AGPL-3.0-only
++
 +import 'dart:async';
 +import 'dart:convert';
 +
@@ -3227,10 +3233,13 @@ index 0000000..c3d429d
 +}
 diff --git a/app/lib/state/remote_history.dart b/app/lib/state/remote_history.dart
 new file mode 100644
-index 0000000..a2665de
+index 0000000..73fb7db
 --- /dev/null
 +++ b/app/lib/state/remote_history.dart
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,122 @@
++// SPDX-FileCopyrightText: 2026 dsh-go-tokenworks contributors
++// SPDX-License-Identifier: AGPL-3.0-only
++
 +import 'dart:convert';
 +
 +import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -3352,10 +3361,13 @@ index 0000000..a2665de
 +}
 diff --git a/app/lib/state/remote_chat.dart b/app/lib/state/remote_chat.dart
 new file mode 100644
-index 0000000..d622a3c
+index 0000000..6712837
 --- /dev/null
 +++ b/app/lib/state/remote_chat.dart
-@@ -0,0 +1,518 @@
+@@ -0,0 +1,521 @@
++// SPDX-FileCopyrightText: 2026 dsh-go-tokenworks contributors
++// SPDX-License-Identifier: AGPL-3.0-only
++
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:ui' as ui;

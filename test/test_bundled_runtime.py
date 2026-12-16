@@ -25,6 +25,9 @@ class RuntimeUpdate(unittest.TestCase):
         self.archive = assets / 'rootfs.tar.xz'
         self.manifest = assets / 'manifest.json'
         files = {'opt/dsh/node_modules/dsh-go-tokenworks/lib/' + f.name: b'old' for f in (ROOT / 'lib').glob('*.js')}
+        for name in ('LICENSE', 'package.json', 'README.md', 'README.en.md', 'docs/THIRD-PARTY.md'):
+            files['opt/dsh/node_modules/dsh-go-tokenworks/' + name] = b'old'
+        files['opt/dsh/node_modules/dsh-go-tokenworks/vendor/channel-core/LICENSE'] = b'original third-party license'
         for name in ('core.js', 'routes.js'):
             (native / name).write_bytes(b'updated')
             files['opt/dsh-go/dsh-go-bridge/lib/native/' + name] = b'old'
@@ -45,6 +48,17 @@ class RuntimeUpdate(unittest.TestCase):
         self.assertEqual(meta['runtimeVersion'], version)
         with tarfile.open(self.archive) as tf:
             self.assertEqual(json.load(tf.extractfile('etc/dsh-app/runtime.json'))['runtimeVersion'], version)
+
+    def test_refresh_keeps_own_and_third_party_licenses_separate(self):
+        MODULE['update'](self.root, 'tw2')
+        prefix = 'opt/dsh/node_modules/dsh-go-tokenworks/'
+        with tarfile.open(self.archive) as tf:
+            for name in ('LICENSE', 'package.json', 'README.md', 'README.en.md', 'docs/THIRD-PARTY.md'):
+                self.assertEqual(tf.extractfile(prefix + name).read(), (ROOT / name).read_bytes())
+            self.assertEqual(json.load(tf.extractfile(prefix + 'package.json'))['license'], 'AGPL-3.0-only')
+            self.assertIn(b'GNU AFFERO GENERAL PUBLIC LICENSE', tf.extractfile(prefix + 'LICENSE').read())
+            self.assertEqual(tf.extractfile(prefix + 'vendor/channel-core/LICENSE').read(),
+                             b'original third-party license')
 
     def test_second_replace_rollback_and_retry(self):
         replace = Path.replace

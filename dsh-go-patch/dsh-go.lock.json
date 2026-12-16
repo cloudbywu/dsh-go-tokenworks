@@ -8,8 +8,8 @@
   "tagObject": "283c79ea3f3c11bb2b8ad50a4c9cfad0105b175a",
   "baselineSnapshot": "846f7da9d48a78fbf9b089c1c7f07c6c3c6079e3",
   "patch": "0001-remote-session-source.patch",
-  "patchSha256": "293c200e6b4216df0711fa0a86f8bf125bc0fc31b7fba2c438ef3dee929cab59",
-  "patchBytes": 192719,
+  "patchSha256": "ebf4aedd9d6d0eee5335ba50857d1bf90523c59ccd60f883c0d8a47e60de0142",
+  "patchBytes": 193165,
   "files": {
     "app/lib/ui/shell/sessions_drawer.dart": "modified",
     "app/lib/ui/shell/remote_sessions_section.dart": "added",

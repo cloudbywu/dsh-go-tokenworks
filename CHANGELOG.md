@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- License the project's own code under GNU AGPL version 3 only (`AGPL-3.0-only`).
+  Retain prior MIT notices and the upstream SDK and third-party license terms.
+  The previously published `v0.1.0` and `v0.1.0+tw11` assets are unchanged.
+
 ## 0.1.0 — 2026-12-15
 
 First public preparation.

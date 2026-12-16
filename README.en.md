@@ -1,6 +1,6 @@
 # dsh-go-tokenworks
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
 
 A community plugin for [dsh-go](https://github.com/ccch1mneyyy/dsh-go): sign in with a
 university account, use the university model gateway inside dsh-go, and connect to the
@@ -8,7 +8,9 @@ TokenWorks desktop over an end-to-end encrypted relay. Remote workspaces and ses
 listed in dsh-go's ordinary conversation drawer with a 远程 ("remote") tag and open in
 dsh-go's **native chat UI**.
 
-> Unofficial project. Not affiliated with the university, TokenWorks, or the dsh-go project.
+> This unofficial community project builds on [DSH Go](https://github.com/ccch1mneyyy/dsh-Go)
+> by [ccch1mneyyy](https://github.com/ccch1mneyyy). The patches add TokenWorks remote sessions,
+> local history and USTC onboarding.
 > Use it only with accounts and services you are authorised to use.
 
 ## Repository layout
@@ -105,5 +107,17 @@ for build requirements and the wire contract.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Third-party components and licenses are listed in
-[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
+Copyright © 2026 dsh-go-tokenworks contributors
+
+Unless otherwise indicated, the project's own code is licensed under the
+[GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`).
+The [source repository](https://github.com/cloudbywu/dsh-go-tokenworks) includes
+the plugin, [upstream revision and patches](dsh-go-patch/) and
+[build instructions](dsh-go-patch/README.md).
+
+The upstream SDK, examples and third-party components retain their own licenses and
+attributions. See [third-party notices](docs/THIRD-PARTY.md). The DSH Go name, logos
+and mascots are outside the AGPL grant. Review the
+[upstream asset terms](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md)
+before redistributing a modified build. Earlier plugin releases distributed under MIT
+retain their original grants.

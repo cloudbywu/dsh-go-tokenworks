@@ -1,7 +1,15 @@
 # dsh-go 远程会话来源补丁
 
 > 锁定 dsh-go **v1.9.2** 源码提交 `a043d6df6afbe773ac643c2e166096b5beec5675`（tag `v1.9.2`，2026-12-13），
-> 远程会话补丁 `0001-remote-session-source.patch` 包含 20 个文件，涉及原生会话、持久化、SDK 和回归测试。当前本地构建为 `1797263015`，运行环境后缀为 `-tw11`。
+> 远程会话补丁 `0001-remote-session-source.patch` 包含 20 个文件，涉及原生会话、持久化、SDK 和回归测试。最近发布的构建为 `1797263015`，运行环境后缀为 `-tw11`。
+
+## 授权范围
+
+上游为 [ccch1mneyyy](https://github.com/ccch1mneyyy) 开发的 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go)。
+本仓库新增的远程会话与登录引导代码适用 [AGPL-3.0-only](../LICENSE)。
+上游 SDK 及其随包副本沿用 MIT，原有文件的版权和许可声明应一并保留，见[第三方声明](../docs/THIRD-PARTY.md)。
+再发布修改版时，请按[上游素材条款](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md)更换名称和受限素材，或另行取得授权。
+要复现已发布的 tw11，请使用[该版本的补丁与锁文件](https://github.com/cloudbywu/dsh-go-tokenworks/tree/v0.1.0%2Btw11/dsh-go-patch)。
 
 ## 当前构建
 

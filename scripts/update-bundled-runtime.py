@@ -45,10 +45,14 @@ def update(root, suffix):
         raise ValueError("Runtime archive does not match manifest")
 
     # Both webServer and the native bridge can serve /session-sources/list.
-    plugin = Path(__file__).resolve().parents[1] / "lib"
+    plugin = Path(__file__).resolve().parents[1]
+    prefix = "opt/dsh/node_modules/dsh-go-tokenworks/"
     native = root / "runtime/bridge/dsh-go-bridge/lib/native"
-    files = {"opt/dsh/node_modules/dsh-go-tokenworks/lib/" + f.name: f.read_bytes()
-             for f in plugin.glob("*.js")}
+    # An old base image may still carry a different license and package metadata.
+    entries = [*plugin.glob("lib/*.js"), *(plugin / name for name in (
+        "LICENSE", "package.json", "README.md", "README.en.md", "docs/THIRD-PARTY.md",
+    ))]
+    files = {prefix + f.relative_to(plugin).as_posix(): f.read_bytes() for f in entries}
     for name in ("core.js", "routes.js"):
         files["opt/dsh-go/dsh-go-bridge/lib/native/" + name] = (native / name).read_bytes()
     info = "etc/dsh-app/runtime.json"
@@ -61,7 +65,7 @@ def update(root, suffix):
         with tarfile.open(archive, "r|xz") as src, tarfile.open(tar, "w", format=tarfile.GNU_FORMAT) as dst:
             for entry in src:
                 data = src.extractfile(entry) if entry.isfile() else None
-                if entry.isfile() and entry.name.startswith("opt/dsh/node_modules/dsh-go-tokenworks/lib/") and entry.name.endswith(".js") and entry.name not in pending:
+                if entry.isfile() and entry.name.startswith(prefix + "lib/") and entry.name.endswith(".js") and entry.name not in pending:
                     raise ValueError(f"Untracked or duplicate plugin module: {entry.name}")
                 if entry.name in pending:
                     if entry.name == info:
