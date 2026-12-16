@@ -1,6 +1,6 @@
 {
   "name": "dsh-go-tokenworks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "dsh-go 插件：登录词元工坊（TokenWorks），使用学校大模型，并远程操控词元工坊桌面端。",
   "license": "AGPL-3.0-only",

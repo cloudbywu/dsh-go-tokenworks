@@ -2,14 +2,12 @@
   "schema": 1,
   "name": "dsh-go-remote-session-source",
   "upstream": "https://github.com/ccch1mneyyy/dsh-go",
-  "release": "v1.9.2",
-  "commit": "a043d6df6afbe773ac643c2e166096b5beec5675",
-  "releasedAt": "2026-12-13T19:56:03Z",
-  "tagObject": "283c79ea3f3c11bb2b8ad50a4c9cfad0105b175a",
-  "baselineSnapshot": "846f7da9d48a78fbf9b089c1c7f07c6c3c6079e3",
+  "release": "v2.0.0",
+  "commit": "1d00824abdc13aaec5f3e96c2fbe6e873042e27c",
+  "releasedAt": "2026-12-15T20:36:54Z",
   "patch": "0001-remote-session-source.patch",
-  "patchSha256": "ebf4aedd9d6d0eee5335ba50857d1bf90523c59ccd60f883c0d8a47e60de0142",
-  "patchBytes": 193165,
+  "patchSha256": "402cad2378b43f7298963db2a768501d063222bd0e8e5f496d09f1cf98ba2ee8",
+  "patchBytes": 184730,
   "files": {
     "app/lib/ui/shell/sessions_drawer.dart": "modified",
     "app/lib/ui/shell/remote_sessions_section.dart": "added",
@@ -30,24 +28,29 @@
     "sdk/plugin-kit/scripts/types/testing.d.ts.in": "modified",
     "sdk/plugin-kit/types/index.d.ts": "modified",
     "sdk/plugin-kit/types/testing.d.ts": "modified",
-    "app/assets/skills/dsh-go-plugin/kit-lib-testing.js": "modified"
+    "app/assets/skills/dsh-go-plugin/kit-lib-testing.js": "modified",
+    "app/test/drawer/drawer_flows_test.dart": "modified",
+    "runtime/boot/local-web.mjs": "modified"
   },
   "build": {
     "flutter": "3.47.7",
     "dart": "3.13.5",
-    "command": "flutter build apk --no-pub --release --flavor arm64 --target-platform android-arm64 --build-name 1.9.2 --build-number 1797263015 --dart-define=DSH_APP_VERSION=1.9.2+1797263015 --dart-define-from-file=../tooling/star-prompt-on.json",
-    "note": "Release build was signed with the debug key because no key.properties (official key) was available. Windows needed kotlin.incremental=false for Gradle to build; that setting is not part of this patch. This APK also carries dsh-go-tokenworks 0.1.0 inside the runtime rootfs (runtimeVersion suffix -tw11). The first-run connect page is changed to USTC unified-identity / Token Plan onboarding by 0002-ustc-onboarding.patch, followed by an opt-in ask for USTC iWAN login.",
-    "runtimeVersion": "r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw11",
-    "rootfsSha256": "9ff3eae4493b6488d729c56a3a39652dbe586caf46c2567c09f0f04d36890fe7",
+    "command": "flutter build apk --no-pub --release --flavor arm64 --target-platform android-arm64 --build-name 2.0.0 --build-number 1797263017 --dart-define=DSH_APP_VERSION=2.0.0+1797263017",
+    "note": "Community arm64 release using the same debug certificate as tw11. Apply both patches in order. Prepare the Android runtime with scripts/prepare-android-runtime.py before building. On Windows kotlin.incremental=false is a local workaround. See release/v0.2.0.md for attribution and the maintainer’s authorization statement.",
+    "runtimeVersion": "r17-dsh0.3.0-rc.2-node24.22.3-ubuntu24.04.5-3909bb1ea8f6-tw13",
+    "rootfsSha256": "96ad411f9761773187acd1aa0f9d8d8bdb07298123e9eff16b90725266cd7ceb",
     "runtimeInput": {
-      "runtimeVersion": "r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw10",
-      "rootfsSha256": "69904842f15bacf84fe793259bec91aa604783daa9f8ad11180000c1a2b2214a"
-    }
+      "release": "v2.0.0",
+      "url": "https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.0.0/dsh-go-2.0.0-arm64.apk",
+      "sha256": "38833f7310f538d1f66153f068a3588721a00c4072f8b698a1729b462913ca2a",
+      "rootfsSha256": "3ae6340afc6c794aa813fcf78ad45a4210a4269731338b6cc9fa28101589515d"
+    },
+    "pluginVersion": "0.2.0"
   },
   "onboarding": {
     "patch": "0002-ustc-onboarding.patch",
-    "patchSha256": "42ec76088fa2c8f9845660f60f611fe1b6732bab67d9c6387c211045b30b159b",
-    "patchBytes": 56366,
+    "patchSha256": "1518e0703e3db03812a2aa92e437205901df40d31957ea25e946d89026ecb7c5",
+    "patchBytes": 56340,
     "files": {
       "app/lib/ui/onboarding/connect_page.dart": "modified",
       "app/lib/l10n/app_zh.arb": "modified",

@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-16 · DSH Go 2.0.0
 
+- Target DSH Go 2.0.0, DSH 0.3.0-rc.2 and the Android r17 runtime.
+- Keep TokenWorks remote sessions visible across DSH, Codex, Claude Code and ACP.
+  Use the shared ChatChrome and native DSH timeline, preserving the existing SQLite history.
+- Refresh immediately on drawer open or resume, slow idle directory polling and pause in the background.
+- Retry once when an authenticated connection drops during the first sync, respecting manual disconnects.
+- Assemble a fresh arm64 runtime from the pinned upstream APK with the bundled plugin, bridge and profile setup.
 - License the project's own code under GNU AGPL version 3 only (`AGPL-3.0-only`).
   Retain prior MIT notices and the upstream SDK and third-party license terms.
   The previously published `v0.1.0` and `v0.1.0+tw11` assets are unchanged.

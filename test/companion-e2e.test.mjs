@@ -188,6 +188,33 @@ test('prefetch/follow ownership, retry identity, lost trust and late host reads'
   assert.equal(remote.snapshot().pairing, null)
   assert.equal(remoteData(remote.snapshot(), 'zh-CN').actions[0].action, 'begin-enroll')
   await enroll(true)
+  // The relay can drop an already authenticated channel during initial sync.
+  // A deliberate disconnect while waiting must not start another connection.
+  remote.disconnect()
+  const execute = harness.companion.execute.bind(harness.companion)
+  let interrupted = 0
+  let mode = 'drop'
+  harness.companion.execute = async (method, ...args) => {
+    if (method === 'sessions.list' && mode) {
+      interrupted++
+      assert.equal(remote.snapshot().syncing, true)
+      assert.equal(remoteData(remote.snapshot(), 'zh-CN').kv[0].value, '同步中…')
+      if (mode === 'drop') remote.connection.close()
+      else remote.disconnect()
+      mode = null
+    }
+    return execute(method, ...args)
+  }
+  await remote.connect(hostId)
+  assert.equal(interrupted, 1)
+  assert.equal(remote.snapshot().syncing, false)
+  remote.disconnect()
+  mode = 'manual'
+  await assert.rejects(remote.connect(hostId), { code: 'connection-closed' })
+  assert.equal(remote.connection, null)
+  harness.companion.execute = execute
+  await remote.connect(hostId)
+  await waitFor(() => remote.connection.models?.length > 0, 5000)
   const link = remote.connection
   const id = await harness.dsh.create()
   const read = harness.dsh.readLog.bind(harness.dsh)

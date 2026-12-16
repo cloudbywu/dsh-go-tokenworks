@@ -35,20 +35,21 @@ jobs:
           const crypto = require('crypto');
           const lock = JSON.parse(fs.readFileSync('dsh-go-patch/dsh-go.lock.json', 'utf8'));
           for (const entry of [lock, lock.onboarding]) {
-          const bytes = fs.readFileSync('dsh-go-patch/' + entry.patch);
-          const sha = crypto.createHash('sha256').update(bytes).digest('hex');
-          if (sha !== entry.patchSha256 || bytes.length !== entry.patchBytes) {
-            console.error('patch checksum mismatch', sha, bytes.length);
-            process.exit(1);
-          }
-          console.log('patch sha256 ok:', sha);
+            const bytes = fs.readFileSync('dsh-go-patch/' + entry.patch);
+            const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+            if (sha !== entry.patchSha256 || bytes.length !== entry.patchBytes) {
+              console.error('patch checksum mismatch', sha, bytes.length);
+              process.exit(1);
+            }
+            console.log('patch sha256 ok:', sha);
           }
           NODE
       - name: Apply patch to locked dsh-go commit
         run: |
           git init dsh-go
           git -C dsh-go remote add origin https://github.com/ccch1mneyyy/dsh-go.git
-          git -C dsh-go fetch --depth 1 origin a043d6df6afbe773ac643c2e166096b5beec5675
+          revision=$(node -p "require('./dsh-go-patch/dsh-go.lock.json').commit")
+          git -C dsh-go fetch --depth 1 origin "$revision"
           git -C dsh-go checkout FETCH_HEAD
           git -C dsh-go apply "$GITHUB_WORKSPACE/dsh-go-patch/0001-remote-session-source.patch"
           git -C dsh-go apply "$GITHUB_WORKSPACE/dsh-go-patch/0002-ustc-onboarding.patch"
@@ -78,4 +79,4 @@ jobs:
           python3 tool/l10n_merge.py
           git diff -- lib/l10n > "$RUNNER_TEMP/after-l10n"
           cmp "$RUNNER_TEMP/before-l10n" "$RUNNER_TEMP/after-l10n"
-          flutter test --no-pub test/shell/remote_sessions_section_test.dart test/onboarding/parallel_setup_test.dart
+          flutter test --no-pub test/shell/remote_sessions_section_test.dart test/onboarding/parallel_setup_test.dart test/drawer/drawer_flows_test.dart

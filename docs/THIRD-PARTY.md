@@ -22,16 +22,16 @@ pairing, relay, auth, chat, remote-trust) were used as the implementation refere
 
 The patches modify [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) by
 [ccch1mneyyy](https://github.com/ccch1mneyyy), pinned to
-[v1.9.2, commit a043d6d](https://github.com/ccch1mneyyy/dsh-Go/tree/a043d6df6afbe773ac643c2e166096b5beec5675).
+[v2.0.0, commit 1d00824](https://github.com/ccch1mneyyy/dsh-Go/tree/1d00824abdc13aaec5f3e96c2fbe6e873042e27c).
 The dsh-go-tokenworks contributors added TokenWorks remote sessions, local
 history and USTC onboarding in December 2026. This is a community modification.
 
-DSH Go's [license](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/LICENSE)
+DSH Go's [license](https://github.com/ccch1mneyyy/dsh-Go/blob/1d00824abdc13aaec5f3e96c2fbe6e873042e27c/LICENSE)
 is the GNU Affero General Public License v3. The upstream SDK and examples
 remain under MIT. Preserve individual file notices and the upstream
-[third-party notices](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/THIRD_PARTY_NOTICES.md).
+[third-party notices](https://github.com/ccch1mneyyy/dsh-Go/blob/1d00824abdc13aaec5f3e96c2fbe6e873042e27c/THIRD_PARTY_NOTICES.md).
 The project name, logos and mascot artwork are subject to the separate
-[asset terms](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md).
+[asset terms](https://github.com/ccch1mneyyy/dsh-Go/blob/1d00824abdc13aaec5f3e96c2fbe6e873042e27c/ASSETS.md).
 
 ## Retained notices
 

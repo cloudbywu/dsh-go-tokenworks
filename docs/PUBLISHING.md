@@ -11,7 +11,7 @@
   upstream revision, patches, build scripts and any runtime changes. Check
   [AGPL sections 5, 6 and 13](../LICENSE) for distribution and network use.
 - Before redistributing a modified app, replace upstream branding and restricted
-  artwork or obtain permission under the [asset terms](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md).
+  artwork or obtain permission under the [asset terms](https://github.com/ccch1mneyyy/dsh-Go/blob/1d00824abdc13aaec5f3e96c2fbe6e873042e27c/ASSETS.md).
   Check the [third-party notices](THIRD-PARTY.md) separately.
 - Use a new version and tag. Keep the checksums, files and grants of previous releases intact.
 

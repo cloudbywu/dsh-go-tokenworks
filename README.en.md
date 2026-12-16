@@ -17,8 +17,8 @@ dsh-go's **native chat UI**.
 
 - `lib/` — the dsh-go plugin (OIDC device-code + DPoP login, LLM adapter, companion client,
   bundled iWAN host runtime, session-source HTTP routes).
-- `dsh-go-patch/` — a source diff locked to dsh-go v1.9.2 (commit
-  `a043d6df6afbe773ac643c2e166096b5beec5675`): the remote session-source API, routes,
+- `dsh-go-patch/` — a source diff locked to dsh-go v2.0.0 (commit
+  `1d00824abdc13aaec5f3e96c2fbe6e873042e27c`): the remote session-source API, routes,
   dsh_client methods, the 「远程会话」 drawer section, and the standard ChatScreen and ChatList.
 - `vendor/` — third-party runtimes with their licenses.
 - `docs/` — details, verification log, third-party notices, publishing notes.
@@ -38,22 +38,12 @@ dsh-go's **native chat UI**.
 
 ## Install
 
-Download from [Releases](https://github.com/cloudbywu/dsh-go-tokenworks/releases):
+[Release v0.2.0](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.2.0) targets DSH Go 2.0.0. [Download the Android ARM64 APK](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.2.0/dsh-go-2.0.0-arm64-remote-session-source.apk).
 
-- `dsh-go-1.9.2-arm64-remote-session-source.apk` — patched dsh-go 1.9.2 APK for Android
-  arm64. **It ships with dsh-go-tokenworks 0.1.0 built into its runtime rootfs** and
-  auto-enables it in the web profile on first launch: no local tgz import is needed.
-  (debug-signed; uninstall the official app first, which clears its data.)
-- `dsh-go-tokenworks-0.1.0.tgz` — the standalone plugin for the official dsh-go or a manual
-  install: Settings → Plugins → import local → choose the tgz → install → restart the engine.
-- The two patches (remote session source; USTC first-run page) and the lock file are also in
-  `dsh-go-patch/` for building it yourself with Flutter 3.47.7.
+- `dsh-go-2.0.0-arm64-remote-session-source.apk` is the community build. It includes the 0.2.0 plugin and the Android r17 runtime, suffix `-tw13`. The same debug certificate allows an in-place upgrade from tw11 without clearing local history. Check the signature and version before installation. Uninstalling or clearing app data deletes local records.
+- `dsh-go-tokenworks-0.2.0.tgz` is the standalone plugin. The remote drawer and native chat require the [matching patches and runtime](dsh-go-patch/README.md).
 
-After first launch of the bundled APK, 「词元工坊 0.1.0」 appears under Settings → Plugins →
-Installed; the 「词元工坊」 capsule and status strip appear above the composer, and the two panels
-(「词元工坊」, 「词元远程」) are under All features. In Settings → Diagnostics → Runtime, both the
-bundled and installed versions end with `-tw1`
-(`r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw1`).
+TokenWorks stays available above the selected DSH, Codex, Claude Code or ACP list. Remote conversations use the shared 2.0 ChatChrome, ChatList and Composer while keeping the existing account-scoped SQLite history and desktop pairing.
 
 The first-run step 5 is now **「连接中国科大 · 词元计划」** (Connect USTC · Token Plan):
 its primary button opens the embedded TokenWorks OIDC device-code sign-in (not DeepSeek),
@@ -96,7 +86,7 @@ npm run test:unit
 node --test test/*.test.mjs   # companion-e2e needs local TokenWorks sources/relay
 npm pack
 git clone https://github.com/ccch1mneyyy/dsh-go && cd dsh-go
-git checkout a043d6df6afbe773ac643c2e166096b5beec5675
+git checkout 1d00824abdc13aaec5f3e96c2fbe6e873042e27c
 git apply ../dshgo-tokenwork-plugin/dsh-go-patch/0001-remote-session-source.patch
 git apply ../dshgo-tokenwork-plugin/dsh-go-patch/0002-ustc-onboarding.patch
 ```
@@ -116,8 +106,8 @@ the plugin, [upstream revision and patches](dsh-go-patch/) and
 [build instructions](dsh-go-patch/README.md).
 
 The upstream SDK, examples and third-party components retain their own licenses and
-attributions. See [third-party notices](docs/THIRD-PARTY.md). The DSH Go name, logos
+attributions. See [third-party notices](docs/THIRD-PARTY.md). The maintainer confirms that the original author authorized this v0.2.0 community release. The DSH Go name, logos
 and mascots are outside the AGPL grant. Review the
-[upstream asset terms](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md)
+[upstream asset terms](https://github.com/ccch1mneyyy/dsh-Go/blob/1d00824abdc13aaec5f3e96c2fbe6e873042e27c/ASSETS.md)
 before redistributing a modified build. Earlier plugin releases distributed under MIT
 retain their original grants.

@@ -1,14 +1,14 @@
 # dsh-go 远程会话来源补丁
 
-> 锁定 dsh-go **v1.9.2** 源码提交 `a043d6df6afbe773ac643c2e166096b5beec5675`（tag `v1.9.2`，2026-12-13），
-> 远程会话补丁 `0001-remote-session-source.patch` 包含 20 个文件，涉及原生会话、持久化、SDK 和回归测试。最近发布的构建为 `1797263015`，运行环境后缀为 `-tw11`。
+> 锁定 dsh-go **v2.0.0** 源码提交 `1d00824abdc13aaec5f3e96c2fbe6e873042e27c`（tag `v2.0.0`，2026-12-15 UTC），
+> 远程会话补丁 `0001-remote-session-source.patch` 包含 22 个文件，涉及原生会话、持久化、SDK 和回归测试。v0.2.0 正式版的构建号为 `1797263017`，运行环境后缀为 `-tw13`。
 
 ## 授权范围
 
 上游为 [ccch1mneyyy](https://github.com/ccch1mneyyy) 开发的 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go)。
 本仓库新增的远程会话与登录引导代码适用 [AGPL-3.0-only](../LICENSE)。
 上游 SDK 及其随包副本沿用 MIT，原有文件的版权和许可声明应一并保留，见[第三方声明](../docs/THIRD-PARTY.md)。
-再发布修改版时，请按[上游素材条款](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md)更换名称和受限素材，或另行取得授权。
+项目维护者确认，v0.2.0 社区版的发布已获原作者授权。其他项目再发布修改版时，请按[上游素材条款](https://github.com/ccch1mneyyy/dsh-Go/blob/1d00824abdc13aaec5f3e96c2fbe6e873042e27c/ASSETS.md)更换名称和受限素材，或另行取得授权。
 要复现已发布的 tw11，请使用[该版本的补丁与锁文件](https://github.com/cloudbywu/dsh-go-tokenworks/tree/v0.1.0%2Btw11/dsh-go-patch)。
 
 ## 当前构建
@@ -20,6 +20,14 @@
 登录远程身份或引擎恢复登录时，插件会刷新电脑列表并尝试连接已信任且在线的电脑。断开后，抽屉和会话页显示「未连接」及「点此连接远程端」。会话页会隐藏输入框，重连后重新加载会话。点击右上角「远程」可直接管理连接。
 
 当桌面推送会话摘要时，插件以桌面的顶层会话列表为准，避免把子代理当成独立会话。已连接但没有会话时，抽屉显示「暂无远程会话」。
+
+## 2.0.0 本地验收
+
+- 在官方 2.0.0 的干净基线上按顺序应用两份补丁，33 个文件和构建目录逐一核对通过。语言分片可以重新生成相同的中英文资源。
+- 覆盖安装路径为 1.9.2 tw11 → 2.0.0 tw12 → 2.0.0 tw13。荣耀平板保留了原有账号和配对，启动后自动显示 50 个会话。已验证横屏切换会话、模型菜单、断开提示和重新连接。最终安装包与交付 APK 的 SHA-256 一致。
+- 发现过一次初始同步期间掉线。tw13 加入一次有条件的重试，受控中继测试区分了掉线和主动断开。没有向真实会话发送测试内容。
+- DSH、Codex、Claude 和 ACP 下的会话入口由 Flutter 组件测试覆盖。未在平板上安装外部 Agent 或登录其账号。平板上的多引擎实际对话未验证。
+- 本地定向测试通过 188 项 Flutter、31 项 Dart 客户端、31 项原生桥、134 项 SDK、24 项插件及 5 项打包测试。主测试集有 6 项 SSH 主机测试因 Git Bash 路径跳过，另在临时副本中配置本机路径后，两个 SSH 测试文件 8 项通过。SDK 有 13 项跳过。未运行远端 CI、iOS 或鸿蒙真机检查。
 
 ## 它做什么
 
@@ -76,121 +84,25 @@ dsh_client 增加对应方法：`readDshGoSessionSources`、`readDshGoSessionSou
 - `app/lib/ui/shell/home_shell.dart` 启动 `state/remote_sessions.dart`，按更新时间同步列表中的近期会话，最多同时读取两个快照。
 - `app/lib/state/remote_history.dart` 将消息和页索引写到应用私有目录的 SQLite 数据库。分区键包含来源、远程账号和电脑标识的摘要以及会话 ID，旧记录长期保留。
 - `app/lib/ui/shell/remote_sessions_section.dart` 提供抽屉入口，在当前路由中用 `state/remote_chat.dart` 的控制器接管数据读写。原版 `ui/chat/chat_screen.dart` 和 `chat_list.dart` 负责页面、布局、消息和交互。
-- `app/lib/ui/shell/sessions_drawer.dart` — 在 `DrawerConversationList` 上方插入该区块（ConstrainedBox 300 高，区块内可滚动）。
+- `app/lib/ui/shell/sessions_drawer.dart` — 在 `DrawerConversationList` 上方插入该区块（最高 300 逻辑像素且不超过可用高度的 45%，区块内可滚动）。
 
-## 应用 / 编译
+## 应用与编译
 
-```sh
-git clone https://github.com/ccch1mneyyy/dsh-go && cd dsh-go
-git checkout a043d6df6afbe773ac643c2e166096b5beec5675
-git apply dsh-go-patch/0001-remote-session-source.patch
-git apply dsh-go-patch/0002-ustc-onboarding.patch
-cd app && flutter pub get
-
-# 需要和 CI 一致的 Flutter 3.47.7（Dart 3.13.4；3.47.1 的 Dart 3.13.1 不满足 pubspec 的 ^3.13.4）
-flutter build apk --release --flavor arm64 --target-platform android-arm64 \
-  --build-name 1.9.2 --build-number <build minute> \
-  --dart-define=DSH_APP_VERSION=1.9.2+<build minute> \
-  --dart-define-from-file=../tooling/star-prompt-on.json
-```
-
-要点（未写进 patch 的本机条件）：
-
-- 完整 release 构建前需要 `runtime/build-runtime.sh arm64-v8a` 生成 `runtime/out/arm64-v8a`（App 内运行环境包）；
-  没有它，App 会在首次启动提示「运行环境包不完整」。
-- Windows 上 Kotlin 增量缓存会报 `Could not close incremental caches` → 暂在 `app/android/gradle.properties` 加
-  `kotlin.incremental=false`（本机环境设置，不是补丁的一部分）。
-- 没有官方签名密钥时 Flutter 用 debug 签名，只能卸载旧 App 后安装（App 数据会清空）。
-
-## 更新已内置词元插件的 Android 运行环境
-
-在已应用补丁、已有 `-twN` 运行环境的 dsh-go 构建目录上，先从插件仓库运行以下命令，再构建 APK。示例将旧版更新到 `-tw11`，后续构建请递增后缀。
+使用 Flutter 3.47.7、Python 3.11+、Node.js 24、Android SDK 和能运行该 Gradle 版本的 JDK。以下示例从插件仓库执行，假定官方 [2.0.0 ARM64 APK](https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.0.0/dsh-go-2.0.0-arm64.apk) 已保存到上一级目录。脚本核对 APK 的 SHA-256，仅使用其运行包和对应原生库。
 
 ```sh
-python scripts/update-bundled-runtime.py ../dsh-Go-1.9.0 tw11
+git clone https://github.com/ccch1mneyyy/dsh-Go.git ../dsh-go-2
+git -C ../dsh-go-2 checkout 1d00824abdc13aaec5f3e96c2fbe6e873042e27c
+git -C ../dsh-go-2 apply "$PWD/dsh-go-patch/0001-remote-session-source.patch"
+git -C ../dsh-go-2 apply "$PWD/dsh-go-patch/0002-ustc-onboarding.patch"
+npm pack --offline
+python scripts/prepare-android-runtime.py ../dsh-go-2 ../dsh-go-2.0.0-arm64.apk dsh-go-tokenworks-0.2.0.tgz tw13
+cd ../dsh-go-2/app
+flutter pub get
+flutter build apk --no-pub --release --flavor arm64 --target-platform android-arm64 --build-name 2.0.0 --build-number 1797263017 --dart-define=DSH_APP_VERSION=2.0.0+1797263017
 ```
 
-脚本用于更新已内置插件的运行环境。首次构建需要先取得带词元插件的基包，不能直接对未内置插件的上游 rootfs 执行。输入与输出的摘要见锁文件。替换期间保留旧包，清单更新失败时自动回滚，进程中断后重新运行会按清单恢复。脚本需要 Python 3.11 或更新版本，会原地更新 `runtime/out/arm64-v8a/assets/runtime`。它同步插件 `lib/*.js`（含独立 HTTP 路由）和桥的 `native/core.js`、`native/routes.js`，并校验旧包、重算清单。只更新桥的路由会让插件自带的 HTTP 路由继续返回旧格式。
-
-## 初版内置插件 APK（2026-12-15 晚）
-
-`dsh-go-1.9.2-arm64-remote-session-source.apk`（versionCode `1797263001`）在 rootfs 里内置了
-`dsh-go-tokenworks 0.1.0`，首启即可用，不必「从本地导入」tgz：
-
-- `/opt/dsh/node_modules/dsh-go-tokenworks/`：插件包（`lib`、`vendor`、`locale`、`docs`、`cordis.patch.yml` …）。
-- `/opt/dsh/node_modules/@deepseek-ai/dsh/package.json`：把 `dsh-go-tokenworks: 0.1.0` 列入
-  installation 的 dependencies（标记为 shipped bundle；插件详情没有卸载入口）。
-- `/opt/dsh-go/local-web.mjs`：在 web profile 初始化/启动后，保证 `dsh.profile.bundles` 与
-  `dependencies` 都包含 `dsh-go-tokenworks`（旧 profile 也补上）。
-- `etc/dsh-app/runtime.json` 与 `runtime/out/arm64-v8a/assets/runtime/manifest.json`：
-  `runtimeVersion` 升为 `r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw1`；
-  rootfs 的 sha / bytes / entries 已重算。
-
-同签名的旧版补丁 APK 可直接覆盖安装（versionCode 1797263001）；runtimeVersion 提升会触发 runtime
-升级，用户数据（登录、设置）保留。真机结果记在 `../docs/VERIFICATION.md`。
-
-## 首启页：科大统一身份认证 → 可选 ustc-iwan（`0002-ustc-onboarding.patch`）
-
-在 `0001-remote-session-source.patch` 之后应用 `0002-ustc-onboarding.patch`（同一 dsh-go v1.9.2 基线，
-11 个文件）：首启第 5 步从「连接 DeepSeek」改为 **「连接中国科大 · 词元计划」**：
-
-- `app/lib/ui/onboarding/connect_page.dart`：主按钮不再调用 DeepSeek account signIn，而是等待内嵌
-  `dsh-go-tokenworks` 的 `tw-main` native panel 出现后打开它（OIDC 设备码登录）；通过面板的
-  `signedIn`、`modelsReady` 结合 `nativeSurfaceProvider` 确认当前登录与模型可用状态；成功后显示 **「登录 ustc-iwan 吗？」**
-  选择页：`登录 ustc-iwan` 重新打开词元工坊面板（里面点「开始 iWAN 登录」），`暂不，进入 DSH Go` 直接完成引导。
-- `app/lib/l10n/app_zh.arb` / `app_en.arb` 及 3 个 gen 文件：USTC 统一身份认证文案、iWAN 选择页文案。
-
-验证（同签名覆盖安装，2026-12-15 晚）：清空 app data 后走完 5 步 → 第 5 步标题「连接中国科大 · 词元计划」→
-主按钮打开词元工坊 →「开始登录」出现设备码 → 浏览器「确认设备授权」→「批准」→ 回 App 显示 5 个模型 →
-返回后出现「登录 ustc-iwan 吗？」→ 选「登录 ustc-iwan」→ 词元工坊「开始 iWAN 登录」→ 授权页 → 长按
-「打开应用」复制链接地址 → 粘贴回调 → iWAN 已连接 → 发消息，V4.1 Flash · 线路 1 4.1 秒回复。
-
-## 配套插件
-
-`dsh-go-tokenworks` 0.1.0 里：
-
-- 连接后调用 `ctx.dshGo.sessionSource('tokenworks', {...})`：`list` 把 `remote.snapshot()` 的
-  `workspaces`/`sessions` 映射出去；`open` 调 `remote.openSession` 并转成 user/assistant/tool/notice 条目；
-  `prompt` 调 `remote.prompt`。
-- snapshot 里现在带上 `workspaces`（来自 companion `workspaces.list`）和每个会话的 `workspaceId`。
-- 旧桥没有 `sessionSource` 方法时会被 `typeof === 'function'` 跳过（向后兼容）。
-
-
-## 真机验证（2026-12-15）
-
-- 在荣耀 YLP-W00（dsh-go 1.9.2 → 自制 1.9.2+1797263000）上安装：普通「对话列表」顶部出现
-  「远程会话」区；工作区（larp / vodka / tokenworks / dsh-Go-1.9.0…）带「远程」标签和路径，
-  会话行也带「远程」；点开进入 RemoteSessionPage（标题右上「远程」），消息/工具条从
-  /dsh-go/v1/session-sources/open 加载成功。
-- 必须的配套：插件侧自带 /dsh-go/v1/session-sources 的 webServer 路由（stock 1.9.2 的
-  dsh-go-bridge 还没有 sessionSource 方法）。想真正用上该补丁的新桥 API，需把 bridge 补丁打进
-  runtime rootfs 的 /opt/dsh-go/dsh-go-bridge（本次真机走的是插件自带 HTTP 路由）。
-- 打 APK 时还需要：从官方 1.9.2 APK 恢复 runtime/out 的 runtime bundle（assets/runtime + 4 个 jniLibs）。
-
-
-## 第二轮：远程对话改用 dsh-go 原生界面（2026-12-15）
-
-当时的 RemoteSessionPage 是自绘的简化列表（「工具 · 标题」、纯文本、自写 TextField），
-和「移动版词元工坊」的长相一样。现在：
-
-- 顶栏用原生 `ChatHeader`（标题 pill、状态点、`对话列表` 返回、右侧「远程」标签）；
-- 消息行用原生 `UserBubble` / `AssistantMessage` / `ToolRow` / `ToolGroup` / `NoticeRow`；
-  助手正文走原生 `MarkdownBody`（标题、强调、列表、表格、代码块都会正常排版）；
-- 列表行由 `deriveRows(items: ..., foldTurns: false)` 产生，所以连续 3 个以上工具会像原版一样收成
-  「其他工具 N 次」组；
-- 底部用原生 `Composer`（同样的玻璃输入条、发送键、多行输入与键盘避让）；
-- 数据仍是 session-source 的 `open` 轮询（2s）。没有远程回合统计（「本轮 13 秒 · 1 步」）、
-  思考过程（companion-v1 不翻译 thinking）、审批/提问卡片——这些在 companion 协议里没有或尚未映射。
-
-### 真机验证（2026-12-15 下午）
-
-- 点「远程会话 → 一条较长的会话」：原生 `ChatHeader` 显示
-  「已连接 · 词元工坊」和右侧「远程」；正文是原生 Markdown 排版的标题/表格/列表；
-  连续工具显示为可展开的「其他工具 15 次」，提示行显示「回合结束（aborted）」；底部是原生 Composer。
-  已截图确认（`notes/remote-native-final-top.png`）。
-- 当前真机加载的插件映射仍是上一版最小字段（`kind,text,time,title`；本地导入覆盖本机未生效），
-  所以工具行的动词暂时显示为 `tool · <标题>`，参数里只有 `description`。新字段映射已写进随包 tgz
-  （`lib/index.js`、`lib/companion.js`、`lib/session-source-routes.js`）和桥的 routes.js；卸载旧插件再
-  导入新 tgz（或让重装真正生效）后，工具行会显示真实的 `toolName` 和 input/output。
-- 与 native 版的已知差距：没有 reasoning（协议不含）、没有 turn footnote（用时/步数）、
-  approval/question 还没进入 session-source 的 item 映射。
+- 首次生成时 `runtime/out/arm64-v8a` 应不存在。脚本验证官方 APK 和 tar 摘要，保留升级基础标识与原生库，安装 TGZ，更新 DSH 的依赖和两份运行环境清单。启动代码 `runtime/boot/local-web.mjs` 同步已有 web profile 和首次启动的插件配置。
+- 已经内置同版本插件且文件结构不变时，可用 `python scripts/update-bundled-runtime.py ../dsh-go-2 tw14` 刷新源码并递增后缀。切换上游版本或插件版本时，请用新的构建目录和首次生成脚本。
+- 同签名覆盖安装还要求 Android 版本号高于已安装版本。示例版本号适用于 tw11 升级，后续请继续递增。Windows 上如遇 Kotlin 增量缓存的跨盘问题，可在本地 Gradle 属性中设置 `kotlin.incremental=false`。
+- v0.2.0 的 APK、独立插件包和校验文件见[正式发布页](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.2.0)。该版本沿用 tw11 的调试签名。

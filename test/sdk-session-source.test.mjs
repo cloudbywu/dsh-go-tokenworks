@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { apply } from '../lib/index.js'
 
-const root = process.env.DSH_GO_ROOT || path.resolve('..', 'dsh-Go-1.9.0')
+const root = process.env.DSH_GO_ROOT || path.resolve('..', 'dsh-Go-2.0.0', 'tokenworks')
 const sdk = path.join(root, 'sdk/plugin-kit/lib/testing.js')
 test('patched SDK registers a single native source and disposes it with the plugin',
   {skip: !existsSync(sdk) && !process.env.DSH_GO_ROOT ? 'Set DSH_GO_ROOT to the patched dsh-go checkout' : false},

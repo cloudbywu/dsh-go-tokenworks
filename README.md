@@ -15,7 +15,7 @@
 | 目录 | 内容 |
 | --- | --- |
 | `lib/` | dsh-go 插件：OIDC 设备码 + DPoP 登录、LLM 适配器、companion 远端客户端、iWAN 运行时、session-source HTTP 路由 |
-| `dsh-go-patch/` | 对 dsh-go v1.9.2 的锁定差量（patch + lock + 说明），包括会话来源 API、启动同步、本地历史和原版 ChatScreen 接入 |
+| `dsh-go-patch/` | 对 dsh-go v2.0.0 的锁定差量（patch + lock + 说明），包括会话来源 API、启动同步、本地历史和原版 ChatScreen 接入 |
 | `vendor/` | 带许可证的第三方运行时：@cloudbywu/dsh-ustc-iwan 0.1.8、companion-protocol、channel-core |
 | `docs/` | [DETAIL.md](docs/DETAIL.md)、[VERIFICATION.md](docs/VERIFICATION.md)、[THIRD-PARTY.md](docs/THIRD-PARTY.md)、[PUBLISHING.md](docs/PUBLISHING.md) |
 
@@ -37,33 +37,27 @@
 
 ## 安装
 
-从 [Releases](https://github.com/cloudbywu/dsh-go-tokenworks/releases) 下载：
+[v0.2.0 正式版](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.2.0) 基于 DSH Go 2.0.0。Android ARM64 用户可直接[下载内置插件的 APK](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.2.0/dsh-go-2.0.0-arm64-remote-session-source.apk)。
 
 | 文件 | 用途 |
 | --- | --- |
-| `dsh-go-1.9.2-arm64-remote-session-source.apk` | 带「远程会话来源」的 dsh-go 1.9.2 补丁 APK，**已内置 dsh-go-tokenworks 0.1.0 插件**（Android arm64，debug 签名） |
-| `dsh-go-tokenworks-0.1.0.tgz` | 独立插件包，用于官方 dsh-go 或手动安装 |
-| `0001-remote-session-source.patch` / `0002-ustc-onboarding.patch` / `dsh-go.lock.json` | 对 dsh-go v1.9.2 的远程会话来源差量、首启页差量与锁文件 |
+| `dsh-go-2.0.0-arm64-remote-session-source.apk` | Android ARM64 社区版，内置 0.2.0 插件与 r17 运行环境 |
+| `dsh-go-tokenworks-0.2.0.tgz` | 独立插件。原版 App 可用插件面板，完整的远程抽屉和原生聊天还需要配套补丁 |
+| `0001-remote-session-source.patch`、`0002-ustc-onboarding.patch`、`dsh-go.lock.json` | 2.0.0 源码差量、引导和锁文件 |
 
-### 1. 推荐：直接安装自带插件的补丁 APK
+### 1. 同签名覆盖升级
 
-Release 的 `dsh-go-1.9.2-arm64-remote-session-source.apk` 已自带 `dsh-go-tokenworks 0.1.0`：
-它位于内置 rootfs 的 `/opt/dsh/node_modules/dsh-go-tokenworks`，启动时自动加入 web profile 的
-`dsh.profile.bundles` 与 `dependencies`，**不需要再「从本地导入」tgz**。它同时带有 dsh-go 1.9.2
-的「远程会话来源」补丁（versionCode `1797263003`）。
+使用相同调试签名的 tw11 可直接升级至 `2.0.0+1797263017`。首次启动会更新到 `r17-dsh0.3.0-rc.2-node24.22.3-ubuntu24.04.5-3909bb1ea8f6-tw13`。无需单独导入 TGZ。官方版的签名不同，升级前请核对包名、签名及版本号。卸载或清除数据会删除本地历史。
 
-- 平板上若已装官方 dsh-go：签名不同无法覆盖，需先卸载（会清空 App 数据，需要重新登录）。
-- 旧版同签名自建 APK 可直接覆盖；runtimeVersion 已提升为 `…-tw1`，启动后会自动升级 runtime。
-- 验证：设置 → 诊断 → 运行环境 的「内置版本 / 已安装版本」都以 `-tw1` 结尾；
-  设置 → 插件 → 已安装 中应看到「词元工坊 0.1.0」，输入框上方出现「词元工坊」胶囊和状态条。
+词元远程位于引擎会话列表上方，切换 DSH、Codex、Claude Code 或 ACP 后仍能访问。桌面端配对使用原有的 Companion 通道。远程页共用 2.0 的 ChatChrome、ChatList 和 Composer，保留 SQLite 历史库和账号分区。
 
 首次启动第 5 步已改为 **「连接中国科大 · 词元计划」**：主按钮「用科大统一身份认证登录」打开内置词元工坊的 OIDC 设备码登录；登录成功后还会询问 **「登录 ustc-iwan 吗？」**，可直接选择「登录 ustc-iwan」（继续走学校 iWAN 授权）或「暂不，进入 DSH Go」。
 
 ### 2. 手动安装插件（可选）
 
-官方 dsh-go 或不用上面的补丁 APK 时，可单独安装 `dsh-go-tokenworks-0.1.0.tgz`：
+官方 dsh-go 或不用上面的补丁 APK 时，可单独安装 `dsh-go-tokenworks-0.2.0.tgz`：
 
-1. 把 `dsh-go-tokenworks-0.1.0.tgz` 放到平板的 `/sdcard/Download/`。
+1. 把 `dsh-go-tokenworks-0.2.0.tgz` 放到平板的 `/sdcard/Download/`。
 2. dsh-go → 设置 → 插件 → 已安装 → **从本地导入** → 选择 tgz → 安装。
 3. **重启引擎**（设置 → 本机引擎 → 重启）。重启后输入框上方出现「词元工坊」胶囊和状态条，
    「全部功能」里出现「词元工坊」「词元远程」两个面板。
@@ -72,25 +66,7 @@ Release 的 `dsh-go-1.9.2-arm64-remote-session-source.apk` 已自带 `dsh-go-tok
 
 #### 从源码构建（可选）
 
-`dsh-go-patch/` 里是对 dsh-go v1.9.2 的远程会话来源差量（0001）和科大统一身份认证首启页改动（0002）；连插件一起内置的构建细节见
-[dsh-go-patch/README.md](dsh-go-patch/README.md)。
-
-```sh
-git clone https://github.com/ccch1mneyyy/dsh-go && cd dsh-go
-git checkout a043d6df6afbe773ac643c2e166096b5beec5675
-git apply <本仓库>/dsh-go-patch/0001-remote-session-source.patch
-git apply <本仓库>/dsh-go-patch/0002-ustc-onboarding.patch
-cd app
-flutter pub get
-flutter build apk --release --flavor arm64 --target-platform android-arm64 \
-  --build-name 1.9.2 --build-number 1797263015 \
-  --dart-define=DSH_APP_VERSION=1.9.2+1797263015 \
-  --dart-define-from-file=../tooling/star-prompt-on.json
-```
-
-需要 Flutter 3.47.7，并先准备 `runtime/out/arm64-v8a` 运行环境产物：
-详见 [dsh-go-patch/README.md](dsh-go-patch/README.md)。补丁锁在
-dsh-go commit `a043d6df6afbe773ac643c2e166096b5beec5675`（tag v1.9.2）。
+请按[补丁说明](dsh-go-patch/README.md)锁定 2.0.0 源码、应用两份补丁并准备 ARM64 运行环境。脚本从校验过的官方 APK 提取依赖，打入当前插件、原生桥和启动配置。
 
 ### 3. 登录
 
@@ -124,7 +100,7 @@ dsh-go commit `a043d6df6afbe773ac643c2e166096b5beec5675`（tag v1.9.2）。
 - 当前 companion 协议不提供完整的思考过程、分支复制、通用文件上传及本机回合统计。图片大小以连接时协商的上限为准。
 - 桌面限定、涉及提权或详情不完整的审批须在电脑处理。工具输入或输出被桌面裁短时，客户端会显示摘录标记。
 - dsh-go 设置 → 模型 页的渠道计数不统计插件 provider（见上）。
-- 连接意外中断后可从「点此连接远程端」重连。没有后台持续重试。
+- 首次同步中断时，已认证且仍受信任的连接会重试一次。其他掉线可从「点此连接远程端」重连。
 - iWAN 只带 Host 运行时 + 面板里的原生登录步骤，没有独立的网页设置卡片。
 - 插件在 Android PRoot 内没有 Android Keystore，私钥以 0600 文件存在 App 私有目录。
 - 适配器只声明 text 输入；`api` 为 `openai-responses` 的模型会被跳过。
@@ -144,7 +120,7 @@ dsh-go commit `a043d6df6afbe773ac643c2e166096b5beec5675`（tag v1.9.2）。
 ```sh
 npm run test:unit             # 单元测试（无需外部仓库）
 node --test test/*.test.mjs   # companion-e2e 需要本地 TokenWorks 源码 + server/relay
-npm pack                      # 生成 dsh-go-tokenworks-0.1.0.tgz
+npm pack                      # 生成 dsh-go-tokenworks-0.2.0.tgz
 ```
 
 `test/companion-e2e.test.mjs` 通过 `TOKENWORKS_ROOT`、`TOKENWORKS_MOBILE` 环境变量指向本地的 tokenworks-mobile
@@ -163,6 +139,6 @@ Copyright © 2026 dsh-go-tokenworks contributors
 [上游版本锁和补丁](dsh-go-patch/)及[构建说明](dsh-go-patch/README.md)。
 
 上游 SDK、示例和第三方组件保留各自的许可与署名，详见[第三方声明](docs/THIRD-PARTY.md)。
-DSH Go 名称、标识及吉祥物不在 AGPL 授权范围内，发布修改版前请按
-[上游素材条款](https://github.com/ccch1mneyyy/dsh-Go/blob/a043d6df6afbe773ac643c2e166096b5beec5675/ASSETS.md)处理。
+项目维护者已确认，v0.2.0 社区版的发布已获原作者授权。DSH Go 名称、标识及吉祥物不在 AGPL 授权范围内。其他项目再发布时请按
+[上游素材条款](https://github.com/ccch1mneyyy/dsh-Go/blob/1d00824abdc13aaec5f3e96c2fbe6e873042e27c/ASSETS.md)处理。
 此前已按 MIT 发布的插件版本保留当时的授权。
