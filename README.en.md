@@ -1,12 +1,14 @@
 # dsh-go-tokenworks
 
-TokenWorks 0.3.0 is a standalone community plugin for [DSH Go 2.0.0](https://github.com/ccch1mneyyy/dsh-Go). One TGZ provides university sign-in, the model gateway, iWAN, desktop conversations and optional native chat via a custom ACP agent. No application build is required. Use only accounts, computers and services you are authorized to access.
+TokenWorks 0.3.1 is a standalone community plugin for [DSH Go 2.0.0](https://github.com/ccch1mneyyy/dsh-Go). One TGZ provides university sign-in, the model gateway, iWAN, desktop conversations and optional native chat via a custom ACP agent. No application build is required. Use only accounts, computers and services you are authorized to access.
 
 **From v0.3.0 onward, this project maintains the standalone plugin and ships one TGZ per release. APK distribution has ended.** Get the host app from [DSH Go upstream](https://github.com/ccch1mneyyy/dsh-Go/releases).
 
 ## Install
 
-1. [Download dsh-go-tokenworks-0.3.0.tgz](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.3.0/dsh-go-tokenworks-0.3.0.tgz). Keep it compressed. The [release page](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.3.0) includes the SHA-256 digest.
+The [npm package](https://www.npmjs.com/package/dsh-go-tokenworks) and GitHub Release use the same TGZ. DSH Go indexes plugins separately. If your chosen catalog does not list the plugin yet, use the local import steps below.
+
+1. [Download dsh-go-tokenworks-0.3.1.tgz](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.3.1/dsh-go-tokenworks-0.3.1.tgz). Keep it compressed. The [release page](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.3.1) includes the SHA-256 digest.
 2. Choose All features → Plugins → Installed → Import locally. Install and enable the TGZ. Restart the engine once active tasks finish.
 3. Use TokenWorks to sign in and choose the university provider in the chat model picker. The remote mobile identity has its own sign-in.
 4. Enable mobile remote access on the TokenWorks desktop. In the Remote PC panel, sign in to the same account, select your computer, request trust and verify the six-digit code on the desktop.

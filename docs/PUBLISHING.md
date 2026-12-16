@@ -10,7 +10,22 @@ Starting with v0.3.0, maintain the plugin on `main` and attach exactly one versi
 4. Keep the license, bundled vendor notices and [third-party acknowledgments](THIRD-PARTY.md). Review the exact staged files for personal data, local paths and credentials.
 5. Push the tested source to `main`. Check CI and tag that commit. The release notes should identify the source tag, plugin filename, SHA-256 and any untested behavior.
 
-## Publish
+## Publish to npm
+
+From v0.3.1, publish the tested TGZ to the public registry. Use the package name `dsh-go-tokenworks` and keep the registry version identical to the GitHub tag. Do not rebuild the archive between uploads.
+
+```sh
+version=$(node -p "require('./package.json').version")
+file="dist/v$version/dsh-go-tokenworks-$version.tgz"
+npm whoami --registry=https://registry.npmjs.org/
+npm publish "$file" --access public --ignore-scripts --dry-run
+npm publish "$file" --access public --ignore-scripts --tag latest
+npm view "dsh-go-tokenworks@$version" name version repository dist.integrity dist.tarball --json
+```
+
+Download the registry tarball and compare its SHA-256 with the original. npm versions are immutable. If a command times out, check the registry before retrying. A DSH Go market submission is a separate step and pins an exact version.
+
+## Publish to GitHub
 
 Use an explicit asset path. The following example assumes the tag has been pushed and the release notes contain the digest of the actual file.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-17 · Public npm distribution
+
+- Prepare `dsh-go-tokenworks` for the public npm registry and add DSH plugin discovery keywords.
+- Use the same tested TGZ for npm and GitHub. Users can still import it locally in DSH Go.
+- Keep the plugin runtime and desktop protocol from 0.3.0 unchanged.
+
 ## 0.3.0 — 2026-12-16 · Standalone plugin
 
 Starting with this version, GitHub Releases ship a single TGZ. APK distribution has ended.

@@ -5,9 +5,15 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const { name, version, license } = JSON.parse(readFileSync('package.json', 'utf8'))
+const { name, version, license, private: isPrivate, publishConfig, keywords, dsh } = JSON.parse(readFileSync('package.json', 'utf8'))
 if (name !== 'dsh-go-tokenworks' || license !== 'AGPL-3.0-only' || !/^\d+\.\d+\.\d+$/.test(version)) {
   throw new Error('Unexpected plugin name, license or release version')
+}
+if (isPrivate || publishConfig?.access !== 'public' || publishConfig.registry !== 'https://registry.npmjs.org/') {
+  throw new Error('Expected a public npm package')
+}
+if (dsh?.bundle?.patch !== './cordis.patch.yml' || !['dsh-plugin', 'dsh-bundle'].every(k => keywords?.includes(k))) {
+  throw new Error('Check DSH bundle metadata and discovery keywords')
 }
 const folder = join('dist', 'v' + version)
 mkdirSync(folder, { recursive: true })

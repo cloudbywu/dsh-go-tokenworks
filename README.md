@@ -2,7 +2,7 @@
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
 
-**词元工坊 0.3.0** 是 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 的独立插件。一个 TGZ 包含学校模型、iWAN、词元远程和可选的 ACP 原生聊天入口。使用原版 DSH Go 2.0.0 即可，无需编译 APK、修改应用或替换运行环境。
+**词元工坊 0.3.1** 是 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 的独立插件。一个 TGZ 包含学校模型、iWAN、词元远程和可选的 ACP 原生聊天入口。使用原版 DSH Go 2.0.0 即可，无需编译 APK、修改应用或替换运行环境。
 
 **从 v0.3.0 起，本项目只维护独立插件，GitHub Releases 仅提供 TGZ，不再发布 APK。** 请从 [DSH Go 上游](https://github.com/ccch1mneyyy/dsh-Go/releases)获取宿主应用。
 
@@ -10,7 +10,9 @@
 
 ## 安装
 
-1. [下载 dsh-go-tokenworks-0.3.0.tgz](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.3.0/dsh-go-tokenworks-0.3.0.tgz)，保留压缩包，无需解压。可在[发布页](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.3.0)核对 SHA-256。
+[npm 包 dsh-go-tokenworks](https://www.npmjs.com/package/dsh-go-tokenworks) 与 GitHub Release 使用同一个 TGZ。DSH Go 的插件市场需要单独收录，能否搜到取决于所选目录。未收录时可以直接从本地导入。
+
+1. [下载 dsh-go-tokenworks-0.3.1.tgz](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.3.1/dsh-go-tokenworks-0.3.1.tgz)，保留压缩包，无需解压。可在[发布页](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.3.1)核对 SHA-256。
 2. 在 DSH Go 的「全部功能 → 插件 → 已安装 → 从本地导入」中选择 TGZ，确认安装并启用。
 3. 等本机任务结束后，按提示重启引擎。聊天页输入框上方会出现「词元工坊」和「词元远程」两个胶囊，也能从「全部功能」进入。
 
