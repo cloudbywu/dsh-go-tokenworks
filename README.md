@@ -2,73 +2,46 @@
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
 
-[dsh-go](https://github.com/ccch1mneyyy/dsh-go) 的 **词元工坊（TokenWorks）** 插件：用学校账号登录，
-把学校大模型公共服务平台的模型接进 dsh-go；并通过加密中继连接 TokenWorks 桌面端，
-把它的工作区、会话带「远程」标签放进 dsh-go 的普通「对话列表」，用 **dsh-go 原生聊天界面**打开。
+**词元工坊 0.3.0** 是 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 的独立插件。一个 TGZ 包含学校模型、iWAN、词元远程和可选的 ACP 原生聊天入口。使用原版 DSH Go 2.0.0 即可，无需编译 APK、修改应用或替换运行环境。
 
-> 本项目是非官方社区项目。应用补丁基于 [ccch1mneyyy](https://github.com/ccch1mneyyy) 开发的
-> [DSH Go](https://github.com/ccch1mneyyy/dsh-Go)，增加了词元远程会话、本地历史和科大登录引导。
-> 请只用于你有权使用的账号与服务，并遵守学校和平台的使用规定。
+**从 v0.3.0 起，本项目只维护独立插件，GitHub Releases 仅提供 TGZ，不再发布 APK。** 请从 [DSH Go 上游](https://github.com/ccch1mneyyy/dsh-Go/releases)获取宿主应用。
 
-## 仓库里有什么
-
-| 目录 | 内容 |
-| --- | --- |
-| `lib/` | dsh-go 插件：OIDC 设备码 + DPoP 登录、LLM 适配器、companion 远端客户端、iWAN 运行时、session-source HTTP 路由 |
-| `dsh-go-patch/` | 对 dsh-go v2.0.0 的锁定差量（patch + lock + 说明），包括会话来源 API、启动同步、本地历史和原版 ChatScreen 接入 |
-| `vendor/` | 带许可证的第三方运行时：@cloudbywu/dsh-ustc-iwan 0.1.8、companion-protocol、channel-core |
-| `docs/` | [DETAIL.md](docs/DETAIL.md)、[VERIFICATION.md](docs/VERIFICATION.md)、[THIRD-PARTY.md](docs/THIRD-PARTY.md)、[PUBLISHING.md](docs/PUBLISHING.md) |
-
-## 功能
-
-- **学校模型 provider**：登录后把学校大模型公共服务平台的模型注册为 DSH provider `tokenworks`，
-  在聊天页右上角的**模型按钮** →「中国科大 · 大模型公共服务平台」里选模型。支持流式输出、工具调用、
-  推理档位与用量统计。
-  - 注意：**设置 → 模型** 页的「4 个渠道」只统计内建/订阅/pi-ai 自定义渠道，不包含插件注册的 provider，
-    所以那里会显示「0 个可用」；这不代表模型不可用。
-- **远程桌面会话**：用 companion-v1 协议 + 端到端加密中继连接桌面版 TokenWorks（6 位核对码确认信任）。
-  连接后，工作区与会话出现在普通对话列表的「远程会话」区，**工作区和会话行都带「远程」标签**；
-  点开用 dsh-go 的原生聊天组件渲染（原生 Markdown、工具折叠、原生 Composer）。
-  不再在插件面板里另画一套「移动版词元工坊」的会话。
-- **iWAN**：内置 @cloudbywu/dsh-ustc-iwan 的 Host 运行时（分流代理，默认 127.0.0.1:18118，
-  USTC 流量走 iWAN SOCKS 21080）。
-- **安全**：学校统一身份认证（OIDC 设备码，浏览器里完成，不在 App 里输入密码）；DPoP 绑定令牌；
-  刷新令牌轮换；退出时撤销；个人模型 Key 和 access token 只在内存。
+这是非官方社区项目。请只连接有权使用的账号、服务和电脑。
 
 ## 安装
 
-[v0.2.0 正式版](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.2.0) 基于 DSH Go 2.0.0。Android ARM64 用户可直接[下载内置插件的 APK](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.2.0/dsh-go-2.0.0-arm64-remote-session-source.apk)。
+1. [下载 dsh-go-tokenworks-0.3.0.tgz](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.3.0/dsh-go-tokenworks-0.3.0.tgz)，保留压缩包，无需解压。可在[发布页](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.3.0)核对 SHA-256。
+2. 在 DSH Go 的「全部功能 → 插件 → 已安装 → 从本地导入」中选择 TGZ，确认安装并启用。
+3. 等本机任务结束后，按提示重启引擎。聊天页输入框上方会出现「词元工坊」和「词元远程」两个胶囊，也能从「全部功能」进入。
 
-| 文件 | 用途 |
-| --- | --- |
-| `dsh-go-2.0.0-arm64-remote-session-source.apk` | Android ARM64 社区版，内置 0.2.0 插件与 r17 运行环境 |
-| `dsh-go-tokenworks-0.2.0.tgz` | 独立插件。原版 App 可用插件面板，完整的远程抽屉和原生聊天还需要配套补丁 |
-| `0001-remote-session-source.patch`、`0002-ustc-onboarding.patch`、`dsh-go.lock.json` | 2.0.0 源码差量、引导和锁文件 |
+**升级注意**　DSH Go 2.0.0 的本地导入只接受未安装的包，即使版本更高也会拒绝同名包。手动安装过旧 TGZ 的用户需先在插件管理中移除旧插件。社区版内置同名插件，请保留现有安装，直接覆盖导入不会更新它。卸载 App 或清除数据会删除本地记录。原版使用不同签名，单独导入插件无法跨应用迁移私有数据。
 
-### 1. 同签名覆盖升级
+## 远程电脑
 
-使用相同调试签名的 tw11 可直接升级至 `2.0.0+1797263017`。首次启动会更新到 `r17-dsh0.3.0-rc.2-node24.22.3-ubuntu24.04.5-3909bb1ea8f6-tw13`。无需单独导入 TGZ。官方版的签名不同，升级前请核对包名、签名及版本号。卸载或清除数据会删除本地历史。
+1. 在词元工坊桌面端打开「设置 → 远程控制 → 允许手机 App 远程控制」。
+2. 在「词元远程」单独登录远程身份，使用和电脑相同的账号。刷新电脑列表、选择电脑并请求信任。首次使用需要在电脑上核对 6 位码并确认。
+3. 连接后，点面板里带工作区名称的会话，直接查看历史、发送消息、切换模型或停止运行。点「更早消息」翻页。支持文件选择且电脑允许时，可选一张 PNG、JPEG 或 WebP，点发送后才传给电脑。
+4. 退出后再次启动引擎会自动尝试连接已信任的在线电脑。主动断开后，本次运行不自动重连。在「词元远程」点「点此连接远程端」可恢复。
 
-词元远程位于引擎会话列表上方，切换 DSH、Codex、Claude Code 或 ACP 后仍能访问。桌面端配对使用原有的 Companion 通道。远程页共用 2.0 的 ChatChrome、ChatList 和 Composer，保留 SQLite 历史库和账号分区。
+## 可选的原生聊天
 
-首次启动第 5 步已改为 **「连接中国科大 · 词元计划」**：主按钮「用科大统一身份认证登录」打开内置词元工坊的 OIDC 设备码登录；登录成功后还会询问 **「登录 ustc-iwan 吗？」**，可直接选择「登录 ustc-iwan」（继续走学校 iWAN 授权）或「暂不，进入 DSH Go」。
+在同一台 DSH Go 主机上设置一次即可。插件面板可以独立使用。
 
-### 2. 手动安装插件（可选）
+1. 连接电脑后点「词元远程 → 复制原生聊天命令」。这会启用仅供本机进程连接的 ACP 服务。命令自动使用安装路径，不含账号令牌和配对密钥。
+2. 在 DSH Go 的「Agent 引擎 → 管理 Agent → 自定义 Agent → 添加 Agent」中，名称填「词元远程」，命令粘贴刚才复制的整行，保存。
+3. 从「Agent 引擎」选择「词元远程」，打开对话列表，选择带工作区名称的已有会话。可使用原生输入框、Markdown 和工具行继续聊天。原版的每个引擎有独立列表，切回 DSH 即可看本机会话。
+4. 电脑有待处理的问题时，到「词元远程」面板或电脑处理。若插件安装位置改变，请重新复制命令。可随时在面板「关闭原生接入」，再从自定义 Agent 中移除该条目。
 
-官方 dsh-go 或不用上面的补丁 APK 时，可单独安装 `dsh-go-tokenworks-0.2.0.tgz`：
+| 功能 | 直接使用面板 | 自定义 Agent |
+| --- | --- | --- |
+| 安装 | 导入 TGZ | 同一个 TGZ，另添加一次 Agent |
+| 会话与消息 | 每页 12 个会话，长消息分页，可向前读历史 | 引擎列表，打开时回放最近 30 条，使用原生输入框续聊 |
+| 发送 | 原版表单最多 2000 字，整个提交最多 4 KiB | 按电脑和客户端协商的上限，支持原生工具展示 |
+| 交互 | 切换模型、停止、普通单次审批和简单选择题 | 发送、停止、切换可用模型。审批和问题回面板或电脑处理 |
 
-1. 把 `dsh-go-tokenworks-0.2.0.tgz` 放到平板的 `/sdcard/Download/`。
-2. dsh-go → 设置 → 插件 → 已安装 → **从本地导入** → 选择 tgz → 安装。
-3. **重启引擎**（设置 → 本机引擎 → 重启）。重启后输入框上方出现「词元工坊」胶囊和状态条，
-   「全部功能」里出现「词元工坊」「词元远程」两个面板。
+两个入口都用于已有会话，新会话在电脑上创建。涉及提权、详情被截断的审批及复杂问答留在电脑上处理。原版没有插件可插入的常驻远程抽屉区和首次启动引导。更换账号前请关闭打开的原生会话，原版可能保留引擎列表和已经展示的历史。
 
-> 用「从本地导入」覆盖同版本插件可能不生效。这样升级时请先卸载旧插件再导入新 tgz。
-
-#### 从源码构建（可选）
-
-请按[补丁说明](dsh-go-patch/README.md)锁定 2.0.0 源码、应用两份补丁并准备 ARM64 运行环境。脚本从校验过的官方 APK 提取依赖，打入当前插件、原生桥和启动配置。
-
-### 3. 登录
+## 学校模型和 iWAN
 
 1. 点输入框上方的「词元工坊」胶囊 → 面板 → 「开始登录」。
 2. 面板显示设备码与登录链接 → 「打开登录页」→ 在系统浏览器里用学校账号完成登录（App 里不输入密码）。
@@ -77,66 +50,35 @@
 5. 若不在校园网：在「词元工坊」面板里做 iWAN 登录（「开始 iWAN 登录」→ 打开登录页 → 授权页长按
    「打开应用」→ 复制链接 → 回面板粘贴「回调链接」→ 提交）。状态显示「iWAN 已连接」后重试。
 
-### 4. 连接 TokenWorks 电脑（远程会话）
+## 同步和隐私
 
-1. 电脑上的 TokenWorks：设置 → 远程控制 → 允许手机 App 远程控制；并与手机登录同一个学校账号。
-2. 在当前源码构建的 App 中，打开「对话列表」→「远程会话」→「点此连接远程端」，也可以从「全部功能」进入「词元远程」。登录远程身份后，选择电脑并点「请求信任」。
-3. 电脑上弹出确认框，核对 6 位核对码后点「信任」。
-4. 连上后打开「对话列表」：顶部是「远程会话」区，按工作区分组；工作区行带「远程」+ 路径，
-   每个会话行也带「远程」。点一条会话，就是用 dsh-go 原生聊天界面打开的远程会话。
-5. 点击会话页右上角「远程」可管理连接。断开后，抽屉和会话页都会显示「未连接」和「点此连接远程端」。重新连接后可继续当前会话。
+引擎启动并连上电脑后，纯插件会按更新时间预取最近 50 个可见会话，每个先取 30 条，同时最多读取两个会话。子代理由桌面顶层列表过滤。面板先读缓存再更新。首次读取、补齐历史和发送需要在线。
 
-登录远程身份或重启引擎恢复登录时，插件会尝试连接已信任且在线的电脑。首次配对仍需在电脑上确认。手动断开后，当前引擎不会因刷新配置而立即重连。
+- 状态位于 `<DSH_HOME>/dsh-go/tokenworks-plugin/`，默认根目录为 `~/.dsh`。历史在 `history/`，按账号、电脑和会话的摘要分区。文本、工具参数和结果未额外加密，长期保留，退出登录不会清理。
+- 学校密码只在浏览器登录页填写。个人模型密钥和访问令牌仅在内存。刷新令牌和配对私钥保存在私有文件中，退出登录清除本地登录和信任。
+- 可选 ACP 服务只在启用后监听 `127.0.0.1` 随机端口。桥接进程和插件通过私有文件里的临时密钥相互验证。插件不会自动改写自定义 Agent 配置，也不在原版注册会话 HTTP 路由。
 
-启动后，应用会为桌面导出的近期会话同步最近 30 条记录。点击时直接进入原版 `ChatScreen`，先显示本地消息，再跟进桌面更新。上滑按需读取早期消息。记录长期保存在 App 私有目录的 `remote-sessions.sqlite`，按账号和电脑分隔。断开、退出账号和重启都会保留已同步的记录，清除应用数据或卸载会删除记录。
-
-新版本的远程会话页可以从右上角切换桌面模型，输入区的图片按钮可发送单张 PNG、JPEG 或 WebP。支持单次审批、拒绝和回答问题。需要在电脑处理的请求会有提示。桌面端必须允许相应操作。
-
-发送结果未知时，相同内容重试会沿用原操作编号。消息超出桌面上限时会保留草稿。每次同步按远程账号、电脑与会话隔离，磁盘历史不会定期清理。
-
-## 已知边界
-
-- 桌面列表导出最近 50 个会话，同一工作区可滚动查看全部已导出会话。首次同步和获取更早的消息需要网络。
-- 当前 companion 协议不提供完整的思考过程、分支复制、通用文件上传及本机回合统计。图片大小以连接时协商的上限为准。
-- 桌面限定、涉及提权或详情不完整的审批须在电脑处理。工具输入或输出被桌面裁短时，客户端会显示摘录标记。
-- dsh-go 设置 → 模型 页的渠道计数不统计插件 provider（见上）。
-- 首次同步中断时，已认证且仍受信任的连接会重试一次。其他掉线可从「点此连接远程端」重连。
-- iWAN 只带 Host 运行时 + 面板里的原生登录步骤，没有独立的网页设置卡片。
-- 插件在 Android PRoot 内没有 Android Keystore，私钥以 0600 文件存在 App 私有目录。
-- 适配器只声明 text 输入；`api` 为 `openai-responses` 的模型会被跳过。
-- APK 为 debug 签名；需要先卸载官方 App（数据会清空）。
-
-## 数据与安全
-
-- 状态目录：`<DSH_HOME>/dsh-go/tokenworks-plugin/`（默认 `~/.dsh`）：
-  `auth.json`（账号、模型目录）、`secrets.json`（刷新令牌、DPoP 私钥，0600）、
-  `remote.json`、`remote-secrets.json`（每台电脑的 P-256 身份密钥，0600）。
-- 访问令牌只在内存；个人模型 Key 只在内存，不落盘、不进日志。
-- 退出登录会调用撤销接口并清掉本地令牌与所有远程信任。
-- 不读取、不记录学校密码；登录页由系统浏览器打开。
-
-## 开发与测试
+## 开发与构建
 
 ```sh
-npm run test:unit             # 单元测试（无需外部仓库）
-node --test test/*.test.mjs   # companion-e2e 需要本地 TokenWorks 源码 + server/relay
-npm pack                      # 生成 dsh-go-tokenworks-0.2.0.tgz
+npm run test:unit
+npm run pack:plugin
+node scripts/check-plugin.mjs /path/to/dsh-go-2.0.0
+DSH_STOCK_ROOT=/path/to/dsh-go-2.0.0 npm run test:stock
 ```
 
-`test/companion-e2e.test.mjs` 通过 `TOKENWORKS_ROOT`、`TOKENWORKS_MOBILE` 环境变量指向本地的 tokenworks-mobile
-与 tokenworks 源码（需要先构建其 server/relay）。
-插件 kit 检查：`node <dsh-go>/sdk/plugin-kit/bin/check.mjs . --load`。
+完整 `npm test` 还需要本机的词元工坊桌面端和移动端源码及已构建的测试中继，路径由 `TOKENWORKS_ROOT` 与 `TOKENWORKS_MOBILE` 指定。见[插件细节](docs/DETAIL.md)。
 
-补丁的验证：`git apply --check` 到锁定的 dsh-go 提交，或用 `dsh-go-patch/dsh-go.lock.json` 里的 sha256
-核对 `0001-remote-session-source.patch`。CI 见 `.github/workflows/ci.yml`。
+## 历史版本
+
+[社区版 v0.2.0](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.2.0) 是最后一个提供 APK 的版本。历史发布、授权说明和[对应源码](https://github.com/cloudbywu/dsh-go-tokenworks/tree/v0.2.0)保留供已有用户查阅。旧版社区客户端的会话来源接口仍可识别，原版 DSH Go 用户直接安装 TGZ 即可。
 
 ## 许可
 
 Copyright © 2026 dsh-go-tokenworks contributors
 
 除另有声明的文件和组件外，本项目自有代码按 [GNU Affero 通用公共许可证第 3 版](LICENSE)
-（`AGPL-3.0-only`）发布。[项目源码](https://github.com/cloudbywu/dsh-go-tokenworks)包含插件、
-[上游版本锁和补丁](dsh-go-patch/)及[构建说明](dsh-go-patch/README.md)。
+（`AGPL-3.0-only`）发布。[项目源码](https://github.com/cloudbywu/dsh-go-tokenworks)包含插件、测试和打包脚本。
 
 上游 SDK、示例和第三方组件保留各自的许可与署名，详见[第三方声明](docs/THIRD-PARTY.md)。
 项目维护者已确认，v0.2.0 社区版的发布已获原作者授权。DSH Go 名称、标识及吉祥物不在 AGPL 授权范围内。其他项目再发布时请按

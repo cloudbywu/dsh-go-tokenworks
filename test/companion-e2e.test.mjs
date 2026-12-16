@@ -17,6 +17,8 @@ const startHarness = harnessModule.startHarness
 const waitFor = harnessModule.waitFor
 import { FileStore } from '../lib/store.js'
 import { TokenWorksRemote, deviceIdFor } from '../lib/companion.js'
+import { RemoteLibrary } from '../lib/remote-library.js'
+import { AcpPeer } from '../lib/acp.js'
 
 function devAuth(harness) {
   const bootstrapUrl = harness.issuerBase + 'bootstrap'
@@ -137,6 +139,47 @@ test('companion client: hosts → enroll → ready → hello → prompt → appr
   remote.connection.socket.close()
   await waitFor(() => !remote.snapshot().connected, 3000)
   await assert.rejects(remote.connection.request('sessions.list'), { code: 'connection-closed' })
+})
+
+test('ACP through the companion relay replays a cached turn and completes a new turn exactly once', {timeout: 25000}, async t => {
+  const harness = await startHarness({stepMs: 90})
+  t.after(() => harness.close())
+  const auth = devAuth(harness)
+  const {remote: config} = await (await auth.authorizedFetch(auth.bootstrapUrl)).json()
+  auth.state.account = {sub: 'acp-remote'}
+  auth.state.bootstrap = {remote: {relayUrl: config.relay_url, credentialIssuer: config.credential_issuer,
+    credentialJwksUrl: config.credential_jwks_url}}
+  const store = new FileStore({dir: mkdtempSync(path.join(tmpdir(), 'tw-acp-'))})
+  const remote = new TokenWorksRemote({auth, store})
+  const library = new RemoteLibrary(remote, store)
+  const messages = []
+  const peer = new AcpPeer(library, msg => messages.push(msg))
+  t.after(() => { peer.close(); library.dispose(); remote.dispose() })
+  const [{hostId}] = await remote.refreshHosts()
+  const pending = remote.beginEnroll(hostId)
+  await waitFor(() => harness.remote.enrollmentRequest(), 5000)
+  await pending
+  await harness.remote.decideEnrollment(deviceIdFor(remote.secrets.identities[hostId]), true)
+  await waitFor(() => !!remote.activeHostId, 5000)
+  const workspaceId = (await remote.connection.request('workspaces.list', {})).result.items[0].id
+  const {result: {sessionId}} = await remote.connection.request('sessions.create', {
+    requestId: randomUUID(), workspaceId, parts: [{type:'text', text:'first turn STEPS:0'}],
+  })
+  await waitFor(() => !harness.dsh.session(sessionId).running, 5000)
+  await remote.connection.reconcileSessions()
+  const row = library.catalog().find(r => r.id === sessionId)
+  await waitFor(() => library.cached(row)?.items.some(i => i.text === '完成了。'), 5000)
+  await peer.run('session/load', { sessionId: row.key })
+  assert.match(JSON.stringify(messages), /first turn/)
+  messages.length = 0
+  const result = await peer.run('session/prompt', {sessionId:row.key, prompt:[{type:'text', text:'second turn STEPS:1'}]})
+  assert.equal(result.stopReason, 'end_turn')
+  const updates = messages.map(m => m.params.update)
+  assert.ok(updates.some(u => u.sessionUpdate === 'tool_call'))
+  assert.equal(updates.filter(u => u.sessionUpdate === 'agent_message_chunk').map(u => u.content.text).join(''), '完成了。')
+  assert.equal(harness.dsh.prompts.length, 2)
+  remote.disconnect()
+  await assert.rejects(peer.run('session/prompt', {sessionId:row.key, prompt:[{type:'text',text:'late'}]}))
 })
 
 test('companion client rejects a tampered host credential from the relay', async (t) => {

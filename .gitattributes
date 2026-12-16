@@ -1,0 +1,11 @@
+# Patch checksums and git binary hunks must survive Windows checkouts.
+dsh-go-patch/*.patch text eol=lf
+# Keep plugin source and package metadata consistent across Windows and CI.
+*.js text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.svg text eol=lf
+LICENSE text eol=lf
+*.wasm binary

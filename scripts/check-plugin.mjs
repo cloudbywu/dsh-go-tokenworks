@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 
-const root = process.argv[2] || process.env.DSH_GO_ROOT || path.resolve('..', 'dsh-Go-2.0.0', 'tokenworks')
+const root = process.argv[2] || process.env.DSH_STOCK_ROOT || process.env.DSH_GO_ROOT || path.resolve('..', 'dsh-Go-2.0.0', 'dsh-Go-2.0.0')
 const bin = path.join(root, 'sdk', 'plugin-kit', 'bin', 'check.mjs')
 if (!existsSync(bin)) {
   console.error('dsh-go plugin-kit not found at', bin)

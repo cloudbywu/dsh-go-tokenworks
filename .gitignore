@@ -10,7 +10,8 @@ notes/
 .publish/
 
 # Built artifacts live in GitHub Releases, not in git history
-dsh-go-patch/*.apk
+*.apk
+*.aab
 dsh-go-patch/*.tgz
 *.tgz
 dist/

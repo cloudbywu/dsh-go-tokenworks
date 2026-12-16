@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 — 2026-12-16 · Standalone plugin
+
+Starting with this version, GitHub Releases ship a single TGZ. APK distribution has ended.
+
+- Install one TGZ on stock DSH Go 2.0.0. Browse desktop sessions, send messages,
+  manage pending requests and switch models in the TokenWorks remote panel.
+- Sync recent history to the engine's private directory, scoped by account, computer and conversation.
+- Add an optional custom ACP Agent for native history replay and conversation turns.
+  Start the local connector only after explicit opt-in from the panel.
+- Keep support for the community build's session source. Stock hosts no longer register legacy HTTP routes.
+
 ## 0.2.0 — 2026-12-16 · DSH Go 2.0.0
 
 - Target DSH Go 2.0.0, DSH 0.3.0-rc.2 and the Android r17 runtime.
