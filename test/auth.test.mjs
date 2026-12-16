@@ -25,7 +25,7 @@ test('device-code login, DPoP, bootstrap, model catalog, refresh, logout', async
   const school = await createFakeSchool()
   t.after(() => school.close())
   const store = tempStore()
-  const auth = new TokenWorksAuth({ store, issuer: school.issuer, bootstrapUrl: school.bootstrapUrl })
+  const auth = new TokenWorksAuth({ store, allowInsecureHttp: true, issuer: school.issuer, bootstrapUrl: school.bootstrapUrl })
   t.after(() => auth.dispose())
 
   const pending = await auth.beginLogin()
@@ -83,7 +83,7 @@ test('invalid_grant clears the local session as expired', async (t) => {
   const school = await createFakeSchool()
   t.after(() => school.close())
   const store = tempStore()
-  const auth = new TokenWorksAuth({ store, issuer: school.issuer, bootstrapUrl: school.bootstrapUrl })
+  const auth = new TokenWorksAuth({ store, allowInsecureHttp: true, issuer: school.issuer, bootstrapUrl: school.bootstrapUrl })
   t.after(() => auth.dispose())
   await auth.beginLogin()
   school.approve()
@@ -99,7 +99,7 @@ test('bootstrap failure after login keeps the account but records the error', as
   t.after(() => school.close())
   school.state.failBootstrap = true
   const store = tempStore()
-  const auth = new TokenWorksAuth({ store, issuer: school.issuer, bootstrapUrl: school.bootstrapUrl })
+  const auth = new TokenWorksAuth({ store, allowInsecureHttp: true, issuer: school.issuer, bootstrapUrl: school.bootstrapUrl })
   t.after(() => auth.dispose())
   await auth.beginLogin()
   school.approve()

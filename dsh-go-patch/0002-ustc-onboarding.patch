@@ -1,7 +1,16 @@
 diff --git a/app/lib/l10n/app_en.arb b/app/lib/l10n/app_en.arb
-index 385e3c4..7f688b9 100644
+index 385e3c4..70787b0 100644
 --- a/app/lib/l10n/app_en.arb
 +++ b/app/lib/l10n/app_en.arb
+@@ -6731,7 +6731,7 @@
+   "setupCapsuleFailed": "Install failed",
+   "setupWaitingBody": "Continues on its own when ready",
+   "setupNotifyWhenDone": "We’ll notify you when it’s done",
+-  "setupAwaitSignIn": "DeepSeek sign-in opens when it’s ready",
++  "setupAwaitSignIn": "TokenWorks sign-in opens when ready",
+   "shellApiKeyPrefixWarning": "DeepSeek keys usually start with sk-. Check it was copied right.",
+   "shellApiKeyIncompleteWarning": "This key looks incomplete. Check you copied it all.",
+   "shellBrowserUrlCopied": "Couldn’t open your browser. URL copied.",
 @@ -6747,10 +6747,10 @@
    "shellShow": "Show",
    "shellApiKeyEncrypted": "Encrypted on this phone",
@@ -16,24 +25,13 @@ index 385e3c4..7f688b9 100644
    "shellUseApiKey": "Use API key",
    "shellOtherProviders": "Other providers",
    "shellOnboardingStep": "Step {step} of {steps}",
-@@ -10187,5 +10187,25 @@
-   "workspaceRecoveryUnavailable": "Index recovery isn’t supported in this version. Check the local engine or update the app.",
-   "workspaceRecoveryRestartIncomplete": "Mode switched, but the engine hasn’t finished stopping yet. Wait for it to stop, then start it again.",
-   "workspaceRecoverySaveFailed": "Couldn’t save index mode; engine wasn’t restarted. Check engine status and logs.",
--  "workspaceRecoveryFailed": "Operation didn’t finish. Check engine status and logs; this page reflects the active mode."
-+  "workspaceRecoveryFailed": "Operation didn’t finish. Check engine status and logs; this page reflects the active mode.",
+@@ -7044,6 +7044,51 @@
+   "autoResumeUnflushed": "Back, though its last output may not have been saved",
+   "autoResumeFailedItem": "Couldn’t be recovered",
+   "autoResumeUntitled": "Untitled session",
 +  "shellConnectUstcFactIdentity": "USTC unified identity · OIDC device code · no API key",
 +  "shellConnectUstcPreparing": "Opening TokenWorks…",
-+  "@shellConnectUstcFactIdentity": {
-+    "description": "Onboarding fact: USTC unified identity sign-in method"
-+  },
-+  "@shellConnectUstcPreparing": {
-+    "description": "Onboarding: opening the embedded TokenWorks login panel"
-+  },
 +  "shellConnectUstcUnavailable": "The TokenWorks plugin is not ready yet. Please try again shortly.",
-+  "@shellConnectUstcUnavailable": {
-+    "description": "Onboarding: the bundled TokenWorks plugin has not appeared yet"
-+  },
 +  "shellUstcIwanTitle": "Log in to ustc-iwan?",
 +  "shellUstcIwanMessage": "Outside the campus network, the university model gateway needs ustc-iwan.",
 +  "shellUstcIwanFactAccount": "iWAN sign-in also uses USTC unified identity",
@@ -41,12 +39,57 @@ index 385e3c4..7f688b9 100644
 +  "shellUstcIwanFactLater": "You can also sign in later from All features → TokenWorks",
 +  "shellUstcIwanLogin": "Log in to ustc-iwan",
 +  "shellUstcIwanSkip": "Not now — enter DSH Go",
-+  "shellUstcIwanHint": "Next: in the TokenWorks panel, scroll down and tap “Start iWAN sign-in”"
- }
++  "shellUstcIwanHint": "Next: in the TokenWorks panel, scroll down and tap “Start iWAN sign-in”",
++  "remoteTitle": "Remote sessions",
++  "remoteTag": "Remote",
++  "remoteManage": "Manage connection",
++  "remoteDesktopOffline": "Disconnected",
++  "remoteDesktopOnline": "Connected",
++  "remoteConnect": "Connect to desktop",
++  "remotePanelMissing": "Remote panel unavailable. Check the plugin.",
++  "remoteNoSessions": "No remote conversations yet",
++  "remoteNoDesktop": "Desktop disconnected",
++  "remoteResume": "Connect to your desktop to view and continue this conversation.",
++  "remoteUngrouped": "Ungrouped",
++  "remoteUntitled": "Untitled conversation",
++  "remoteRunning": "Running",
++  "remoteWaiting": "Waiting for input",
++  "remoteDesktopInput": "Continue on your desktop to resolve the pending request.",
++  "remoteSync": "Syncing recent messages…",
++  "remoteSyncError": "Remote sync failed. Retrying…",
++  "remoteStorageError": "Local history unavailable. Retrying…",
++  "remoteLoadError": "Could not load earlier messages",
++  "remoteUncertain": "Delivery unconfirmed. Sending the same message retries the original request.",
++  "remoteTooLong": "Message too long. Your draft has been kept. Shorten it and retry.",
++  "remoteRejected": "The desktop declined the message. Check the connection and session permissions.",
++  "remoteStopFailed": "Could not stop the remote task",
++  "remoteAnswerFailed": "Request changed or answer declined. Check the desktop.",
++  "remoteExcerpt": "Excerpt only. View the full record on your desktop.",
++  "remoteSessionList": "Conversations",
++  "remotePlugin": "TokenWorks",
++  "shellUstcModelsFailed": "Model setup is incomplete. Reopen TokenWorks and refresh.",
++  "shellUstcIwanIncomplete": "iWAN sign-in incomplete. Retry or skip for now.",
++  "remoteModel": "Change desktop model",
++  "remoteModelChanged": "Model selection submitted",
++  "remoteModelFailed": "Could not change the desktop model",
++  "remoteImageError": "Choose one PNG, JPEG or WebP image within the desktop size limit.",
++  "remoteAddImage": "Add image",
+   "slimTitle": "Simple mode",
+   "slimFooter": "Only what's on shows up; anything off leaves the drawer, Settings and the tips. Its data stays, and it comes back when you turn it on. Putting the companion room away also turns off Stay with me.",
+   "slimInterfaceValue": "{mode} · Simple",
 diff --git a/app/lib/l10n/app_zh.arb b/app/lib/l10n/app_zh.arb
-index 46290c7..2d33244 100644
+index 46290c7..57645ed 100644
 --- a/app/lib/l10n/app_zh.arb
 +++ b/app/lib/l10n/app_zh.arb
+@@ -13128,7 +13128,7 @@
+   "setupCapsuleFailed": "安装未完成",
+   "setupWaitingBody": "完成后自动进入",
+   "setupNotifyWhenDone": "完成时会通知你",
+-  "setupAwaitSignIn": "就绪后自动打开 DeepSeek 登录",
++  "setupAwaitSignIn": "就绪后自动打开词元工坊登录",
+   "shellApiKeyPrefixWarning": "DeepSeek Key 通常以 sk- 开头，请确认没复制错",
+   "shellApiKeyIncompleteWarning": "Key 似乎不完整，确认复制了整串",
+   "shellBrowserUrlCopied": "没能打开浏览器，网址已复制",
 @@ -13144,10 +13144,10 @@
    "shellShow": "显示",
    "shellApiKeyEncrypted": "加密保存在本机",
@@ -61,17 +104,15 @@ index 46290c7..2d33244 100644
    "shellUseApiKey": "使用 API Key",
    "shellOtherProviders": "其他模型渠道",
    "shellOnboardingStep": "第 {step} 步，共 {steps} 步",
-@@ -20970,5 +20970,25 @@
-   "workspaceRecoveryUnavailable": "当前版本不支持索引救援，请检查引擎状态或更新 App。",
-   "workspaceRecoveryRestartIncomplete": "模式已切，但还没确认旧引擎停稳，暂未重启。请等它停完再手动启动。",
-   "workspaceRecoverySaveFailed": "保存索引模式失败，未重启引擎。请看引擎状态和日志。",
--  "workspaceRecoveryFailed": "操作未完成，请查看引擎状态和日志；当前模式以本页为准。"
-+  "workspaceRecoveryFailed": "操作未完成，请查看引擎状态和日志；当前模式以本页为准。",
+@@ -13842,6 +13842,60 @@
+   "autoResumeUnflushed": "已恢复，最后一点输出可能没保存下来",
+   "autoResumeFailedItem": "没能恢复",
+   "autoResumeUntitled": "未命名会话",
 +  "shellConnectUstcFactIdentity": "科大统一身份认证 · OIDC 设备码，无需 API Key",
-+  "shellConnectUstcPreparing": "正在打开词元工坊…",
 +  "@shellConnectUstcFactIdentity": {
 +    "description": "Onboarding fact: USTC unified identity sign-in method"
 +  },
++  "shellConnectUstcPreparing": "正在打开词元工坊…",
 +  "@shellConnectUstcPreparing": {
 +    "description": "Onboarding: opening the embedded TokenWorks login panel"
 +  },
@@ -86,12 +127,57 @@ index 46290c7..2d33244 100644
 +  "shellUstcIwanFactLater": "以后也能在「全部功能 → 词元工坊」里登录 iWAN",
 +  "shellUstcIwanLogin": "登录 ustc-iwan",
 +  "shellUstcIwanSkip": "暂不，进入 DSH Go",
-+  "shellUstcIwanHint": "下一步：在词元工坊面板里向下滑，点「开始 iWAN 登录」"
- }
++  "shellUstcIwanHint": "下一步：在词元工坊面板里向下滑，点「开始 iWAN 登录」",
++  "remoteTitle": "远程会话",
++  "remoteTag": "远程",
++  "remoteManage": "管理远程连接",
++  "remoteDesktopOffline": "未连接",
++  "remoteDesktopOnline": "已连接",
++  "remoteConnect": "点此连接远程端",
++  "remotePanelMissing": "未找到远程面板，请检查插件状态",
++  "remoteNoSessions": "暂无远程会话",
++  "remoteNoDesktop": "未连接远程电脑端",
++  "remoteResume": "连接电脑端后，就可以在这里查看和继续这个远程会话。",
++  "remoteUngrouped": "未分组",
++  "remoteUntitled": "未命名会话",
++  "remoteRunning": "运行中",
++  "remoteWaiting": "待确认",
++  "remoteDesktopInput": "需要在电脑上处理待确认事项",
++  "remoteSync": "正在同步最近消息…",
++  "remoteSyncError": "远程同步暂时失败，正在重试",
++  "remoteStorageError": "本地历史暂不可用，正在重试保存",
++  "remoteLoadError": "无法加载更早的远程消息",
++  "remoteUncertain": "发送结果未确认，重试相同内容会沿用原请求",
++  "remoteTooLong": "消息过长，请缩短后再发送。草稿已保留。",
++  "remoteRejected": "电脑未接受消息，请检查连接和会话权限",
++  "remoteStopFailed": "未能停止远程任务",
++  "remoteAnswerFailed": "请求已变化或回答未被接受，请在电脑上核对",
++  "remoteExcerpt": "内容为摘录，请到电脑查看完整记录",
++  "remoteSessionList": "对话列表",
++  "remotePlugin": "词元工坊",
++  "shellUstcModelsFailed": "模型配置未就绪，请重新进入词元工坊刷新",
++  "shellUstcIwanIncomplete": "iWAN 登录未完成，可重试或选择暂不登录",
++  "remoteModel": "切换远程模型",
++  "remoteModelChanged": "已提交模型切换",
++  "remoteModelFailed": "无法切换远程模型",
++  "remoteImageError": "请选择一张符合电脑大小限制的 PNG、JPEG 或 WebP 图片",
++  "remoteAddImage": "添加图片",
+   "slimTitle": "精简模式",
+   "slimFooter": "开着的才会出现；关掉的会从侧栏、设置和小技巧里收起。数据都留着，再打开就回来。收起伙伴小屋时，「她一直在」会一起关掉。",
+   "slimInterfaceValue": "{mode} · 精简",
 diff --git a/app/lib/l10n/gen/app_localizations.dart b/app/lib/l10n/gen/app_localizations.dart
-index 56bb057..ce148db 100644
+index 56bb057..d0c6478 100644
 --- a/app/lib/l10n/gen/app_localizations.dart
 +++ b/app/lib/l10n/gen/app_localizations.dart
+@@ -40503,7 +40503,7 @@ abstract class L10n {
+   /// No description provided for @setupAwaitSignIn.
+   ///
+   /// In zh, this message translates to:
+-  /// **'就绪后自动打开 DeepSeek 登录'**
++  /// **'就绪后自动打开词元工坊登录'**
+   String get setupAwaitSignIn;
+
+   /// No description provided for @shellApiKeyPrefixWarning.
 @@ -40599,13 +40599,13 @@ abstract class L10n {
    /// No description provided for @shellConnectDeepSeek.
    ///
@@ -99,14 +185,14 @@ index 56bb057..ce148db 100644
 -  /// **'连接 DeepSeek'**
 +  /// **'连接中国科大 · 词元计划'**
    String get shellConnectDeepSeek;
- 
+
    /// No description provided for @shellConnectDeepSeekMessage.
    ///
    /// In zh, this message translates to:
 -  /// **'登录 DeepSeek 账号即可开始，无需 API Key'**
 +  /// **'用科大统一身份认证登录，即可使用词元计划的大模型'**
    String get shellConnectDeepSeekMessage;
- 
+
    /// No description provided for @shellAccountSignInUnsupported.
 @@ -40617,7 +40617,7 @@ abstract class L10n {
    /// No description provided for @shellSignInDeepSeek.
@@ -115,13 +201,12 @@ index 56bb057..ce148db 100644
 -  /// **'用 DeepSeek 账号登录'**
 +  /// **'用科大统一身份认证登录'**
    String get shellSignInDeepSeek;
- 
+
    /// No description provided for @shellUseApiKey.
-@@ -61249,6 +61249,72 @@ abstract class L10n {
-   /// In zh, this message translates to:
-   /// **'操作未完成，请查看引擎状态和日志；当前模式以本页为准。'**
-   String get workspaceRecoveryFailed;
-+
+@@ -42378,6 +42378,276 @@ abstract class L10n {
+   /// **'未命名会话'**
+   String get autoResumeUntitled;
+
 +  /// Onboarding fact: USTC unified identity sign-in method
 +  ///
 +  /// In zh, this message translates to:
@@ -187,38 +272,251 @@ index 56bb057..ce148db 100644
 +  /// In zh, this message translates to:
 +  /// **'下一步：在词元工坊面板里向下滑，点「开始 iWAN 登录」'**
 +  String get shellUstcIwanHint;
- }
- 
- class _L10nDelegate extends LocalizationsDelegate<L10n> {
++
++  /// No description provided for @remoteTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'远程会话'**
++  String get remoteTitle;
++
++  /// No description provided for @remoteTag.
++  ///
++  /// In zh, this message translates to:
++  /// **'远程'**
++  String get remoteTag;
++
++  /// No description provided for @remoteManage.
++  ///
++  /// In zh, this message translates to:
++  /// **'管理远程连接'**
++  String get remoteManage;
++
++  /// No description provided for @remoteDesktopOffline.
++  ///
++  /// In zh, this message translates to:
++  /// **'未连接'**
++  String get remoteDesktopOffline;
++
++  /// No description provided for @remoteDesktopOnline.
++  ///
++  /// In zh, this message translates to:
++  /// **'已连接'**
++  String get remoteDesktopOnline;
++
++  /// No description provided for @remoteConnect.
++  ///
++  /// In zh, this message translates to:
++  /// **'点此连接远程端'**
++  String get remoteConnect;
++
++  /// No description provided for @remotePanelMissing.
++  ///
++  /// In zh, this message translates to:
++  /// **'未找到远程面板，请检查插件状态'**
++  String get remotePanelMissing;
++
++  /// No description provided for @remoteNoSessions.
++  ///
++  /// In zh, this message translates to:
++  /// **'暂无远程会话'**
++  String get remoteNoSessions;
++
++  /// No description provided for @remoteNoDesktop.
++  ///
++  /// In zh, this message translates to:
++  /// **'未连接远程电脑端'**
++  String get remoteNoDesktop;
++
++  /// No description provided for @remoteResume.
++  ///
++  /// In zh, this message translates to:
++  /// **'连接电脑端后，就可以在这里查看和继续这个远程会话。'**
++  String get remoteResume;
++
++  /// No description provided for @remoteUngrouped.
++  ///
++  /// In zh, this message translates to:
++  /// **'未分组'**
++  String get remoteUngrouped;
++
++  /// No description provided for @remoteUntitled.
++  ///
++  /// In zh, this message translates to:
++  /// **'未命名会话'**
++  String get remoteUntitled;
++
++  /// No description provided for @remoteRunning.
++  ///
++  /// In zh, this message translates to:
++  /// **'运行中'**
++  String get remoteRunning;
++
++  /// No description provided for @remoteWaiting.
++  ///
++  /// In zh, this message translates to:
++  /// **'待确认'**
++  String get remoteWaiting;
++
++  /// No description provided for @remoteDesktopInput.
++  ///
++  /// In zh, this message translates to:
++  /// **'需要在电脑上处理待确认事项'**
++  String get remoteDesktopInput;
++
++  /// No description provided for @remoteSync.
++  ///
++  /// In zh, this message translates to:
++  /// **'正在同步最近消息…'**
++  String get remoteSync;
++
++  /// No description provided for @remoteSyncError.
++  ///
++  /// In zh, this message translates to:
++  /// **'远程同步暂时失败，正在重试'**
++  String get remoteSyncError;
++
++  /// No description provided for @remoteStorageError.
++  ///
++  /// In zh, this message translates to:
++  /// **'本地历史暂不可用，正在重试保存'**
++  String get remoteStorageError;
++
++  /// No description provided for @remoteLoadError.
++  ///
++  /// In zh, this message translates to:
++  /// **'无法加载更早的远程消息'**
++  String get remoteLoadError;
++
++  /// No description provided for @remoteUncertain.
++  ///
++  /// In zh, this message translates to:
++  /// **'发送结果未确认，重试相同内容会沿用原请求'**
++  String get remoteUncertain;
++
++  /// No description provided for @remoteTooLong.
++  ///
++  /// In zh, this message translates to:
++  /// **'消息过长，请缩短后再发送。草稿已保留。'**
++  String get remoteTooLong;
++
++  /// No description provided for @remoteRejected.
++  ///
++  /// In zh, this message translates to:
++  /// **'电脑未接受消息，请检查连接和会话权限'**
++  String get remoteRejected;
++
++  /// No description provided for @remoteStopFailed.
++  ///
++  /// In zh, this message translates to:
++  /// **'未能停止远程任务'**
++  String get remoteStopFailed;
++
++  /// No description provided for @remoteAnswerFailed.
++  ///
++  /// In zh, this message translates to:
++  /// **'请求已变化或回答未被接受，请在电脑上核对'**
++  String get remoteAnswerFailed;
++
++  /// No description provided for @remoteExcerpt.
++  ///
++  /// In zh, this message translates to:
++  /// **'内容为摘录，请到电脑查看完整记录'**
++  String get remoteExcerpt;
++
++  /// No description provided for @remoteSessionList.
++  ///
++  /// In zh, this message translates to:
++  /// **'对话列表'**
++  String get remoteSessionList;
++
++  /// No description provided for @remotePlugin.
++  ///
++  /// In zh, this message translates to:
++  /// **'词元工坊'**
++  String get remotePlugin;
++
++  /// No description provided for @shellUstcModelsFailed.
++  ///
++  /// In zh, this message translates to:
++  /// **'模型配置未就绪，请重新进入词元工坊刷新'**
++  String get shellUstcModelsFailed;
++
++  /// No description provided for @shellUstcIwanIncomplete.
++  ///
++  /// In zh, this message translates to:
++  /// **'iWAN 登录未完成，可重试或选择暂不登录'**
++  String get shellUstcIwanIncomplete;
++
++  /// No description provided for @remoteModel.
++  ///
++  /// In zh, this message translates to:
++  /// **'切换远程模型'**
++  String get remoteModel;
++
++  /// No description provided for @remoteModelChanged.
++  ///
++  /// In zh, this message translates to:
++  /// **'已提交模型切换'**
++  String get remoteModelChanged;
++
++  /// No description provided for @remoteModelFailed.
++  ///
++  /// In zh, this message translates to:
++  /// **'无法切换远程模型'**
++  String get remoteModelFailed;
++
++  /// No description provided for @remoteImageError.
++  ///
++  /// In zh, this message translates to:
++  /// **'请选择一张符合电脑大小限制的 PNG、JPEG 或 WebP 图片'**
++  String get remoteImageError;
++
++  /// No description provided for @remoteAddImage.
++  ///
++  /// In zh, this message translates to:
++  /// **'添加图片'**
++  String get remoteAddImage;
++
+   /// No description provided for @slimTitle.
+   ///
+   /// In zh, this message translates to:
 diff --git a/app/lib/l10n/gen/app_localizations_en.dart b/app/lib/l10n/gen/app_localizations_en.dart
-index f711131..f86fa74 100644
+index f711131..1356df9 100644
 --- a/app/lib/l10n/gen/app_localizations_en.dart
 +++ b/app/lib/l10n/gen/app_localizations_en.dart
+@@ -23174,7 +23174,7 @@ class L10nEn extends L10n {
+   String get setupNotifyWhenDone => 'We’ll notify you when it’s done';
+
+   @override
+-  String get setupAwaitSignIn => 'DeepSeek sign-in opens when it’s ready';
++  String get setupAwaitSignIn => 'TokenWorks sign-in opens when ready';
+
+   @override
+   String get shellApiKeyPrefixWarning => 'DeepSeek keys usually start with sk-. Check it was copied right.';
 @@ -23222,16 +23222,16 @@ class L10nEn extends L10n {
    String get shellGetApiKey => 'Get API key';
- 
+
    @override
 -  String get shellConnectDeepSeek => 'Connect DeepSeek';
 +  String get shellConnectDeepSeek => 'Connect USTC · Token Plan';
- 
+
    @override
 -  String get shellConnectDeepSeekMessage => 'Sign in to DeepSeek to start. No API key needed.';
 +  String get shellConnectDeepSeekMessage => 'Sign in with USTC unified identity to use the Token Plan models';
- 
+
    @override
    String get shellAccountSignInUnsupported => 'This engine doesn’t support account sign-in';
- 
+
    @override
 -  String get shellSignInDeepSeek => 'Sign in with DeepSeek';
 +  String get shellSignInDeepSeek => 'Sign in with USTC identity';
- 
+
    @override
    String get shellUseApiKey => 'Use API key';
-@@ -35301,4 +35301,38 @@ class L10nEn extends L10n {
+@@ -24328,6 +24328,142 @@ class L10nEn extends L10n {
    @override
-   String get workspaceRecoveryFailed =>
-       'Operation didn’t finish. Check engine status and logs; this page reflects the active mode.';
-+
+   String get autoResumeUntitled => 'Untitled session';
+
 +  @override
 +  String get shellConnectUstcFactIdentity => 'USTC unified identity · OIDC device code · no API key';
 +
@@ -252,36 +550,149 @@ index f711131..f86fa74 100644
 +
 +  @override
 +  String get shellUstcIwanHint => 'Next: in the TokenWorks panel, scroll down and tap “Start iWAN sign-in”';
- }
++
++  @override
++  String get remoteTitle => 'Remote sessions';
++
++  @override
++  String get remoteTag => 'Remote';
++
++  @override
++  String get remoteManage => 'Manage connection';
++
++  @override
++  String get remoteDesktopOffline => 'Disconnected';
++
++  @override
++  String get remoteDesktopOnline => 'Connected';
++
++  @override
++  String get remoteConnect => 'Connect to desktop';
++
++  @override
++  String get remotePanelMissing => 'Remote panel unavailable. Check the plugin.';
++
++  @override
++  String get remoteNoSessions => 'No remote conversations yet';
++
++  @override
++  String get remoteNoDesktop => 'Desktop disconnected';
++
++  @override
++  String get remoteResume => 'Connect to your desktop to view and continue this conversation.';
++
++  @override
++  String get remoteUngrouped => 'Ungrouped';
++
++  @override
++  String get remoteUntitled => 'Untitled conversation';
++
++  @override
++  String get remoteRunning => 'Running';
++
++  @override
++  String get remoteWaiting => 'Waiting for input';
++
++  @override
++  String get remoteDesktopInput => 'Continue on your desktop to resolve the pending request.';
++
++  @override
++  String get remoteSync => 'Syncing recent messages…';
++
++  @override
++  String get remoteSyncError => 'Remote sync failed. Retrying…';
++
++  @override
++  String get remoteStorageError => 'Local history unavailable. Retrying…';
++
++  @override
++  String get remoteLoadError => 'Could not load earlier messages';
++
++  @override
++  String get remoteUncertain => 'Delivery unconfirmed. Sending the same message retries the original request.';
++
++  @override
++  String get remoteTooLong => 'Message too long. Your draft has been kept. Shorten it and retry.';
++
++  @override
++  String get remoteRejected => 'The desktop declined the message. Check the connection and session permissions.';
++
++  @override
++  String get remoteStopFailed => 'Could not stop the remote task';
++
++  @override
++  String get remoteAnswerFailed => 'Request changed or answer declined. Check the desktop.';
++
++  @override
++  String get remoteExcerpt => 'Excerpt only. View the full record on your desktop.';
++
++  @override
++  String get remoteSessionList => 'Conversations';
++
++  @override
++  String get remotePlugin => 'TokenWorks';
++
++  @override
++  String get shellUstcModelsFailed => 'Model setup is incomplete. Reopen TokenWorks and refresh.';
++
++  @override
++  String get shellUstcIwanIncomplete => 'iWAN sign-in incomplete. Retry or skip for now.';
++
++  @override
++  String get remoteModel => 'Change desktop model';
++
++  @override
++  String get remoteModelChanged => 'Model selection submitted';
++
++  @override
++  String get remoteModelFailed => 'Could not change the desktop model';
++
++  @override
++  String get remoteImageError => 'Choose one PNG, JPEG or WebP image within the desktop size limit.';
++
++  @override
++  String get remoteAddImage => 'Add image';
++
+   @override
+   String get slimTitle => 'Simple mode';
+
 diff --git a/app/lib/l10n/gen/app_localizations_zh.dart b/app/lib/l10n/gen/app_localizations_zh.dart
-index b73b6fa..69bad94 100644
+index b73b6fa..f1809c6 100644
 --- a/app/lib/l10n/gen/app_localizations_zh.dart
 +++ b/app/lib/l10n/gen/app_localizations_zh.dart
+@@ -22015,7 +22015,7 @@ class L10nZh extends L10n {
+   String get setupNotifyWhenDone => '完成时会通知你';
+
+   @override
+-  String get setupAwaitSignIn => '就绪后自动打开 DeepSeek 登录';
++  String get setupAwaitSignIn => '就绪后自动打开词元工坊登录';
+
+   @override
+   String get shellApiKeyPrefixWarning => 'DeepSeek Key 通常以 sk- 开头，请确认没复制错';
 @@ -22063,16 +22063,16 @@ class L10nZh extends L10n {
    String get shellGetApiKey => '获取 API Key';
- 
+
    @override
 -  String get shellConnectDeepSeek => '连接 DeepSeek';
 +  String get shellConnectDeepSeek => '连接中国科大 · 词元计划';
- 
+
    @override
 -  String get shellConnectDeepSeekMessage => '登录 DeepSeek 账号即可开始，无需 API Key';
 +  String get shellConnectDeepSeekMessage => '用科大统一身份认证登录，即可使用词元计划的大模型';
- 
+
    @override
    String get shellAccountSignInUnsupported => '当前引擎不支持账号登录';
- 
+
    @override
 -  String get shellSignInDeepSeek => '用 DeepSeek 账号登录';
 +  String get shellSignInDeepSeek => '用科大统一身份认证登录';
- 
+
    @override
    String get shellUseApiKey => '使用 API Key';
-@@ -33557,4 +33557,37 @@ class L10nZh extends L10n {
- 
+@@ -23060,6 +23060,141 @@ class L10nZh extends L10n {
    @override
-   String get workspaceRecoveryFailed => '操作未完成，请查看引擎状态和日志；当前模式以本页为准。';
-+
+   String get autoResumeUntitled => '未命名会话';
+
 +  @override
 +  String get shellConnectUstcFactIdentity => '科大统一身份认证 · OIDC 设备码，无需 API Key';
 +
@@ -314,9 +725,294 @@ index b73b6fa..69bad94 100644
 +
 +  @override
 +  String get shellUstcIwanHint => '下一步：在词元工坊面板里向下滑，点「开始 iWAN 登录」';
++
++  @override
++  String get remoteTitle => '远程会话';
++
++  @override
++  String get remoteTag => '远程';
++
++  @override
++  String get remoteManage => '管理远程连接';
++
++  @override
++  String get remoteDesktopOffline => '未连接';
++
++  @override
++  String get remoteDesktopOnline => '已连接';
++
++  @override
++  String get remoteConnect => '点此连接远程端';
++
++  @override
++  String get remotePanelMissing => '未找到远程面板，请检查插件状态';
++
++  @override
++  String get remoteNoSessions => '暂无远程会话';
++
++  @override
++  String get remoteNoDesktop => '未连接远程电脑端';
++
++  @override
++  String get remoteResume => '连接电脑端后，就可以在这里查看和继续这个远程会话。';
++
++  @override
++  String get remoteUngrouped => '未分组';
++
++  @override
++  String get remoteUntitled => '未命名会话';
++
++  @override
++  String get remoteRunning => '运行中';
++
++  @override
++  String get remoteWaiting => '待确认';
++
++  @override
++  String get remoteDesktopInput => '需要在电脑上处理待确认事项';
++
++  @override
++  String get remoteSync => '正在同步最近消息…';
++
++  @override
++  String get remoteSyncError => '远程同步暂时失败，正在重试';
++
++  @override
++  String get remoteStorageError => '本地历史暂不可用，正在重试保存';
++
++  @override
++  String get remoteLoadError => '无法加载更早的远程消息';
++
++  @override
++  String get remoteUncertain => '发送结果未确认，重试相同内容会沿用原请求';
++
++  @override
++  String get remoteTooLong => '消息过长，请缩短后再发送。草稿已保留。';
++
++  @override
++  String get remoteRejected => '电脑未接受消息，请检查连接和会话权限';
++
++  @override
++  String get remoteStopFailed => '未能停止远程任务';
++
++  @override
++  String get remoteAnswerFailed => '请求已变化或回答未被接受，请在电脑上核对';
++
++  @override
++  String get remoteExcerpt => '内容为摘录，请到电脑查看完整记录';
++
++  @override
++  String get remoteSessionList => '对话列表';
++
++  @override
++  String get remotePlugin => '词元工坊';
++
++  @override
++  String get shellUstcModelsFailed => '模型配置未就绪，请重新进入词元工坊刷新';
++
++  @override
++  String get shellUstcIwanIncomplete => 'iWAN 登录未完成，可重试或选择暂不登录';
++
++  @override
++  String get remoteModel => '切换远程模型';
++
++  @override
++  String get remoteModelChanged => '已提交模型切换';
++
++  @override
++  String get remoteModelFailed => '无法切换远程模型';
++
++  @override
++  String get remoteImageError => '请选择一张符合电脑大小限制的 PNG、JPEG 或 WebP 图片';
++
++  @override
++  String get remoteAddImage => '添加图片';
++
+   @override
+   String get slimTitle => '精简模式';
+
+diff --git a/app/lib/l10n/parts/setup_en.arb b/app/lib/l10n/parts/setup_en.arb
+index 0b095ee..734e7bb 100644
+--- a/app/lib/l10n/parts/setup_en.arb
++++ b/app/lib/l10n/parts/setup_en.arb
+@@ -9,5 +9,5 @@
+   "setupCapsuleFailed": "Install failed",
+   "setupWaitingBody": "Continues on its own when ready",
+   "setupNotifyWhenDone": "We’ll notify you when it’s done",
+-  "setupAwaitSignIn": "DeepSeek sign-in opens when it’s ready"
++  "setupAwaitSignIn": "TokenWorks sign-in opens when ready"
+ }
+diff --git a/app/lib/l10n/parts/setup_zh.arb b/app/lib/l10n/parts/setup_zh.arb
+index ca6a5de..26cca48 100644
+--- a/app/lib/l10n/parts/setup_zh.arb
++++ b/app/lib/l10n/parts/setup_zh.arb
+@@ -23,5 +23,5 @@
+   "setupCapsuleFailed": "安装未完成",
+   "setupWaitingBody": "完成后自动进入",
+   "setupNotifyWhenDone": "完成时会通知你",
+-  "setupAwaitSignIn": "就绪后自动打开 DeepSeek 登录"
++  "setupAwaitSignIn": "就绪后自动打开词元工坊登录"
+ }
+diff --git a/app/lib/l10n/parts/shell_en.arb b/app/lib/l10n/parts/shell_en.arb
+index 3523bea..fca365b 100644
+--- a/app/lib/l10n/parts/shell_en.arb
++++ b/app/lib/l10n/parts/shell_en.arb
+@@ -14,10 +14,10 @@
+   "shellShow": "Show",
+   "shellApiKeyEncrypted": "Encrypted on this phone",
+   "shellGetApiKey": "Get API key",
+-  "shellConnectDeepSeek": "Connect DeepSeek",
+-  "shellConnectDeepSeekMessage": "Sign in to DeepSeek to start. No API key needed.",
++  "shellConnectDeepSeek": "Connect USTC · Token Plan",
++  "shellConnectDeepSeekMessage": "Sign in with USTC unified identity to use the Token Plan models",
+   "shellAccountSignInUnsupported": "This engine doesn’t support account sign-in",
+-  "shellSignInDeepSeek": "Sign in with DeepSeek",
++  "shellSignInDeepSeek": "Sign in with USTC identity",
+   "shellUseApiKey": "Use API key",
+   "shellOtherProviders": "Other providers",
+   "shellOnboardingStep": "Step {step} of {steps}",
+@@ -355,5 +355,59 @@
+   "autoResumeResumed": "Picked up",
+   "autoResumeUnflushed": "Back, though its last output may not have been saved",
+   "autoResumeFailedItem": "Couldn’t be recovered",
+-  "autoResumeUntitled": "Untitled session"
++  "autoResumeUntitled": "Untitled session",
++  "shellConnectUstcFactIdentity": "USTC unified identity · OIDC device code · no API key",
++  "shellConnectUstcPreparing": "Opening TokenWorks…",
++  "@shellConnectUstcFactIdentity": {
++    "description": "Onboarding fact: USTC unified identity sign-in method"
++  },
++  "@shellConnectUstcPreparing": {
++    "description": "Onboarding: opening the embedded TokenWorks login panel"
++  },
++  "shellConnectUstcUnavailable": "The TokenWorks plugin is not ready yet. Please try again shortly.",
++  "@shellConnectUstcUnavailable": {
++    "description": "Onboarding: the bundled TokenWorks plugin has not appeared yet"
++  },
++  "shellUstcIwanTitle": "Log in to ustc-iwan?",
++  "shellUstcIwanMessage": "Outside the campus network, the university model gateway needs ustc-iwan.",
++  "shellUstcIwanFactAccount": "iWAN sign-in also uses USTC unified identity",
++  "shellUstcIwanFactOptional": "On the campus network, or without university models for now, you can skip this",
++  "shellUstcIwanFactLater": "You can also sign in later from All features → TokenWorks",
++  "shellUstcIwanLogin": "Log in to ustc-iwan",
++  "shellUstcIwanSkip": "Not now — enter DSH Go",
++  "shellUstcIwanHint": "Next: in the TokenWorks panel, scroll down and tap “Start iWAN sign-in”",
++  "remoteTitle": "Remote sessions",
++  "remoteTag": "Remote",
++  "remoteManage": "Manage connection",
++  "remoteDesktopOffline": "Disconnected",
++  "remoteDesktopOnline": "Connected",
++  "remoteConnect": "Connect to desktop",
++  "remotePanelMissing": "Remote panel unavailable. Check the plugin.",
++  "remoteNoSessions": "No remote conversations yet",
++  "remoteNoDesktop": "Desktop disconnected",
++  "remoteResume": "Connect to your desktop to view and continue this conversation.",
++  "remoteUngrouped": "Ungrouped",
++  "remoteUntitled": "Untitled conversation",
++  "remoteRunning": "Running",
++  "remoteWaiting": "Waiting for input",
++  "remoteDesktopInput": "Continue on your desktop to resolve the pending request.",
++  "remoteSync": "Syncing recent messages…",
++  "remoteSyncError": "Remote sync failed. Retrying…",
++  "remoteStorageError": "Local history unavailable. Retrying…",
++  "remoteLoadError": "Could not load earlier messages",
++  "remoteUncertain": "Delivery unconfirmed. Sending the same message retries the original request.",
++  "remoteTooLong": "Message too long. Your draft has been kept. Shorten it and retry.",
++  "remoteRejected": "The desktop declined the message. Check the connection and session permissions.",
++  "remoteStopFailed": "Could not stop the remote task",
++  "remoteAnswerFailed": "Request changed or answer declined. Check the desktop.",
++  "remoteExcerpt": "Excerpt only. View the full record on your desktop.",
++  "remoteSessionList": "Conversations",
++  "remotePlugin": "TokenWorks",
++  "shellUstcModelsFailed": "Model setup is incomplete. Reopen TokenWorks and refresh.",
++  "shellUstcIwanIncomplete": "iWAN sign-in incomplete. Retry or skip for now.",
++  "remoteModel": "Change desktop model",
++  "remoteModelChanged": "Model selection submitted",
++  "remoteModelFailed": "Could not change the desktop model",
++  "remoteImageError": "Choose one PNG, JPEG or WebP image within the desktop size limit.",
++  "remoteAddImage": "Add image"
+ }
+diff --git a/app/lib/l10n/parts/shell_zh.arb b/app/lib/l10n/parts/shell_zh.arb
+index 6a8941c..171f0d1 100644
+--- a/app/lib/l10n/parts/shell_zh.arb
++++ b/app/lib/l10n/parts/shell_zh.arb
+@@ -14,10 +14,10 @@
+   "shellShow": "显示",
+   "shellApiKeyEncrypted": "加密保存在本机",
+   "shellGetApiKey": "获取 API Key",
+-  "shellConnectDeepSeek": "连接 DeepSeek",
+-  "shellConnectDeepSeekMessage": "登录 DeepSeek 账号即可开始，无需 API Key",
++  "shellConnectDeepSeek": "连接中国科大 · 词元计划",
++  "shellConnectDeepSeekMessage": "用科大统一身份认证登录，即可使用词元计划的大模型",
+   "shellAccountSignInUnsupported": "当前引擎不支持账号登录",
+-  "shellSignInDeepSeek": "用 DeepSeek 账号登录",
++  "shellSignInDeepSeek": "用科大统一身份认证登录",
+   "shellUseApiKey": "使用 API Key",
+   "shellOtherProviders": "其他模型渠道",
+   "shellOnboardingStep": "第 {step} 步，共 {steps} 步",
+@@ -711,5 +711,59 @@
+   "autoResumeResumed": "已接着做",
+   "autoResumeUnflushed": "已恢复，最后一点输出可能没保存下来",
+   "autoResumeFailedItem": "没能恢复",
+-  "autoResumeUntitled": "未命名会话"
++  "autoResumeUntitled": "未命名会话",
++  "shellConnectUstcFactIdentity": "科大统一身份认证 · OIDC 设备码，无需 API Key",
++  "shellConnectUstcPreparing": "正在打开词元工坊…",
++  "@shellConnectUstcFactIdentity": {
++    "description": "Onboarding fact: USTC unified identity sign-in method"
++  },
++  "@shellConnectUstcPreparing": {
++    "description": "Onboarding: opening the embedded TokenWorks login panel"
++  },
++  "shellConnectUstcUnavailable": "词元工坊插件还没有准备好，请稍后重试。",
++  "@shellConnectUstcUnavailable": {
++    "description": "Onboarding: the bundled TokenWorks plugin has not appeared yet"
++  },
++  "shellUstcIwanTitle": "登录 ustc-iwan 吗？",
++  "shellUstcIwanMessage": "在校园网外使用学校模型时，需要通过 ustc-iwan 访问校园网关。",
++  "shellUstcIwanFactAccount": "iWAN 登录同样采用学校统一身份认证",
++  "shellUstcIwanFactOptional": "只在校内使用，或暂时不用学校模型，可以跳过",
++  "shellUstcIwanFactLater": "以后也能在「全部功能 → 词元工坊」里登录 iWAN",
++  "shellUstcIwanLogin": "登录 ustc-iwan",
++  "shellUstcIwanSkip": "暂不，进入 DSH Go",
++  "shellUstcIwanHint": "下一步：在词元工坊面板里向下滑，点「开始 iWAN 登录」",
++  "remoteTitle": "远程会话",
++  "remoteTag": "远程",
++  "remoteManage": "管理远程连接",
++  "remoteDesktopOffline": "未连接",
++  "remoteDesktopOnline": "已连接",
++  "remoteConnect": "点此连接远程端",
++  "remotePanelMissing": "未找到远程面板，请检查插件状态",
++  "remoteNoSessions": "暂无远程会话",
++  "remoteNoDesktop": "未连接远程电脑端",
++  "remoteResume": "连接电脑端后，就可以在这里查看和继续这个远程会话。",
++  "remoteUngrouped": "未分组",
++  "remoteUntitled": "未命名会话",
++  "remoteRunning": "运行中",
++  "remoteWaiting": "待确认",
++  "remoteDesktopInput": "需要在电脑上处理待确认事项",
++  "remoteSync": "正在同步最近消息…",
++  "remoteSyncError": "远程同步暂时失败，正在重试",
++  "remoteStorageError": "本地历史暂不可用，正在重试保存",
++  "remoteLoadError": "无法加载更早的远程消息",
++  "remoteUncertain": "发送结果未确认，重试相同内容会沿用原请求",
++  "remoteTooLong": "消息过长，请缩短后再发送。草稿已保留。",
++  "remoteRejected": "电脑未接受消息，请检查连接和会话权限",
++  "remoteStopFailed": "未能停止远程任务",
++  "remoteAnswerFailed": "请求已变化或回答未被接受，请在电脑上核对",
++  "remoteExcerpt": "内容为摘录，请到电脑查看完整记录",
++  "remoteSessionList": "对话列表",
++  "remotePlugin": "词元工坊",
++  "shellUstcModelsFailed": "模型配置未就绪，请重新进入词元工坊刷新",
++  "shellUstcIwanIncomplete": "iWAN 登录未完成，可重试或选择暂不登录",
++  "remoteModel": "切换远程模型",
++  "remoteModelChanged": "已提交模型切换",
++  "remoteModelFailed": "无法切换远程模型",
++  "remoteImageError": "请选择一张符合电脑大小限制的 PNG、JPEG 或 WebP 图片",
++  "remoteAddImage": "添加图片"
  }
 diff --git a/app/lib/ui/onboarding/connect_page.dart b/app/lib/ui/onboarding/connect_page.dart
-index 2cd5aff..02a144e 100644
+index 2cd5aff..da8785f 100644
 --- a/app/lib/ui/onboarding/connect_page.dart
 +++ b/app/lib/ui/onboarding/connect_page.dart
 @@ -6,6 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -330,16 +1026,52 @@ index 2cd5aff..02a144e 100644
  import '../../state/onboarding_state.dart';
  import '../account/account_widgets.dart';
  import '../common/progress_halo.dart';
-@@ -42,6 +46,8 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
+@@ -16,17 +20,8 @@ import 'api_key_page.dart';
+ import 'onboarding_scaffold.dart';
+ import 'setup_progress.dart';
+
+-/// First-run "connect DeepSeek" step: DeepSeek account sign-in first (no API
+-/// key needed), the API key as the alternative, another provider (own Base URL
+-/// and key), or skip for now.
+-///
+-/// The engine is started as soon as this page shows: the browser callback is
+-/// served by the local engine, and both paths need it anyway.
+-///
+-/// While the runtime still unpacks (first run, set up beside it) the account
+-/// way has to wait for it: 「用 DeepSeek 账号登录」 then shows the unpack
+-/// with 「就绪后自动打开 DeepSeek 登录」 and goes on by itself once it is
+-/// done. The API key needs no engine and is saved at once.
++/// The optional TokenWorks sign-in step waits for the bundled panel and
++/// checks its current authorization and model readiness when it closes.
+ class ConnectPage extends ConsumerStatefulWidget {
+   const ConnectPage({super.key, required this.onDone});
+
+@@ -42,6 +37,8 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
    late final AppLifecycleListener _lifecycle;
    bool _keyEntry = false;
    bool _succeeded = false;
 +  bool _openingUstc = false;
 +  bool _askIwan = false;
- 
+
    /// Asked to sign in while the runtime unpacks: waiting for it.
    bool _awaitingRuntime = false;
-@@ -97,7 +103,87 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
+@@ -56,6 +53,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
+   int _depth = 0;
+   bool _forward = true;
+   Timer? _doneTimer;
++  Timer? _panelDeadline;
+
+   @override
+   void initState() {
+@@ -74,6 +72,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
+   void dispose() {
+     _lifecycle.dispose();
+     _doneTimer?.cancel();
++    _panelDeadline?.cancel();
+     super.dispose();
+   }
+
+@@ -97,7 +96,102 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
        _showUnpackFailure();
        return;
      }
@@ -354,18 +1086,21 @@ index 2cd5aff..02a144e 100644
 +      try {
 +        await ref.read(accountEngineStarterProvider)();
 +      } catch (_) {}
-+      NativePanel? panel;
-+      for (var i = 0; i < 120; i++) {
-+        for (final candidate in ref.read(nativePanelsProvider)) {
-+          if (candidate.package == 'dsh-go-tokenworks' && candidate.id == 'tw-main') {
-+            panel = candidate;
-+            break;
++      if (!mounted) return;
++      final available = Completer<NativePanel?>();
++      final watch = ref.listenManual(nativePanelsProvider, (_, panels) {
++        for (final candidate in panels) {
++          if (candidate.package == 'dsh-go-tokenworks' && candidate.id == 'tw-main' && !available.isCompleted) {
++            available.complete(candidate);
 +          }
 +        }
-+        if (panel != null) break;
-+        await Future<void>.delayed(const Duration(milliseconds: 500));
-+        if (!mounted) return;
-+      }
++      }, fireImmediately: true);
++      _panelDeadline = Timer(const Duration(minutes: 1), () {
++        if (!available.isCompleted) available.complete(null);
++      });
++      final panel = await available.future;
++      _panelDeadline?.cancel();
++      watch.close();
 +      if (!mounted) return;
 +      if (panel == null) {
 +        setState(() => _openingUstc = false);
@@ -373,28 +1108,31 @@ index 2cd5aff..02a144e 100644
 +            ?.showSnackBar(SnackBar(content: Text(context.l10n.shellConnectUstcUnavailable)));
 +        return;
 +      }
-+      final key = NativeSurfaceKey(package: panel.package, surface: NativeSurface.panel, id: panel.id);
-+      var signedIn = _isTokenworksSignedIn(ref.read(nativeSurfaceProvider(key)));
-+      final subscription = ref.listenManual<NativeSurfaceState>(nativeSurfaceProvider(key), (_, next) {
-+        if (_isTokenworksSignedIn(next)) signedIn = true;
-+      });
-+      try {
-+        await Navigator.of(context).push<void>(NativePanelPage.route(panel: panel));
-+      } finally {
-+        subscription.close();
++      final status = await _panelStatus(panel);
++      if (!mounted || status?['signedIn'] != true) return;
++      if (status?['modelsReady'] != true) {
++        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.shellUstcModelsFailed)));
++        return;
 +      }
-+      if (!mounted) return;
-+      if (signedIn) setState(() => _askIwan = true);
++      setState(() => _askIwan = true);
 +    } finally {
 +      if (mounted) setState(() => _openingUstc = false);
 +    }
 +  }
 +
-+  bool _isTokenworksSignedIn(NativeSurfaceState state) {
-+    final data = state.data;
-+    if (data is! Map) return false;
-+    final accountLine = data['accountLine'];
-+    return accountLine is String && accountLine.trim().isNotEmpty;
++  Future<Map?> _panelStatus(NativePanel panel) async {
++    final key = NativeSurfaceKey(package: panel.package, surface: NativeSurface.panel, id: panel.id);
++    final provider = nativeSurfaceProvider(key);
++    final subscription = ref.listenManual<NativeSurfaceState>(provider, (_, _) {});
++    try {
++      await Navigator.of(context).push<void>(NativePanelPage.route(panel: panel));
++      if (!mounted) return null;
++      final current = ref.read(provider);
++      if (current.offline || current.failure != null || current.data is! Map) return null;
++      return current.data as Map;
++    } finally {
++      subscription.close();
++    }
 +  }
 +
 +  NativePanel? _findTokenworksPanel() {
@@ -420,15 +1158,24 @@ index 2cd5aff..02a144e 100644
 +    }
 +    setState(() => _openingUstc = true);
 +    try {
-+      await Navigator.of(context).push<void>(NativePanelPage.route(panel: panel));
++      final status = await _panelStatus(panel);
++      if (!mounted) return;
++      if (status?['signedIn'] != true || status?['modelsReady'] != true) {
++        setState(() => _askIwan = false);
++        return;
++      }
++      if (status?['iwanConnected'] != true) {
++        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.shellUstcIwanIncomplete)));
++        return;
++      }
++      await _finishUstcFlow();
 +    } finally {
 +      if (mounted) setState(() => _openingUstc = false);
 +    }
-+    if (mounted) await _finishUstcFlow();
    }
- 
+
    void _showUnpackFailure() =>
-@@ -176,6 +262,14 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
+@@ -176,6 +270,14 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
      final Widget page;
      if (_awaitingRuntime) {
        page = _AwaitRuntime(key: const ValueKey('await'), onCancel: _stopAwaiting);
@@ -443,7 +1190,7 @@ index 2cd5aff..02a144e 100644
      } else if (_keyEntry) {
        page = ApiKeyPage(
          key: const ValueKey('key'),
-@@ -251,7 +345,13 @@ class _Choose extends StatelessWidget {
+@@ -251,7 +353,13 @@ class _Choose extends StatelessWidget {
            message: l10n.shellConnectDeepSeekMessage,
          ),
          const SizedBox(height: 28),
@@ -458,10 +1205,23 @@ index 2cd5aff..02a144e 100644
          if (state.failure case final failure?) ...[const SizedBox(height: 16), SignInFailureCard(failure: failure)],
          const Spacer(flex: 2),
          const SizedBox(height: 24),
-@@ -288,6 +388,60 @@ class _Choose extends StatelessWidget {
+@@ -265,7 +373,11 @@ class _Choose extends StatelessWidget {
+             ),
+           )
+         else ...[
+-          FilledButton(onPressed: onSignIn, child: Text(l10n.shellSignInDeepSeek)),
++          FilledButton(
++            key: const ValueKey('tokenworks-sign-in'),
++            onPressed: onSignIn,
++            child: Text(l10n.shellSignInDeepSeek),
++          ),
+           const SizedBox(height: 10),
+         ],
+         OutlinedButton(onPressed: onApiKey, child: Text(l10n.shellUseApiKey)),
+@@ -288,6 +400,65 @@ class _Choose extends StatelessWidget {
    }
  }
- 
+
 +class _IwanChoice extends StatelessWidget {
 +  const _IwanChoice({super.key, required this.onLogin, required this.onSkip});
 +
@@ -509,7 +1269,12 @@ index 2cd5aff..02a144e 100644
 +        const Spacer(flex: 3),
 +        const Center(child: SizedBox.square(dimension: 30, child: CircularProgressIndicator(strokeWidth: 3))),
 +        const SizedBox(height: 28),
-+        Text(l10n.shellConnectUstcPreparing, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
++        Text(
++          l10n.shellConnectUstcPreparing,
++          key: const ValueKey('tokenworks-opening'),
++          textAlign: TextAlign.center,
++          style: theme.textTheme.titleLarge,
++        ),
 +        const Spacer(flex: 4),
 +      ],
 +    );
@@ -518,4 +1283,96 @@ index 2cd5aff..02a144e 100644
 +
  class _SigningIn extends StatelessWidget {
    const _SigningIn({super.key, required this.state, required this.succeeded});
- 
+
+diff --git a/app/test/onboarding/parallel_setup_test.dart b/app/test/onboarding/parallel_setup_test.dart
+index 7601506..b7a439e 100644
+--- a/app/test/onboarding/parallel_setup_test.dart
++++ b/app/test/onboarding/parallel_setup_test.dart
+@@ -304,15 +304,15 @@ void main() {
+   });
+
+   group('signing in while it unpacks', () {
+-    testWidgets('waits for the runtime, then signs in by itself', (tester) async {
++    testWidgets('waits for the runtime, then opens TokenWorks', (tester) async {
+       final rig = await pumpGate(tester);
+       await chooseThisPhone(tester);
+       rig.runtime.unpack(0.5);
+       await pastAppearance(tester);
+
+-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
++      await tester.tap(find.byKey(const ValueKey('tokenworks-sign-in')));
+       await frames(tester);
+-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsOneWidget);
++      expect(find.text('就绪后自动打开词元工坊登录'), findsOneWidget);
+       // The page is the progress: no capsule under it.
+       expect(find.byKey(_capsule), findsNothing);
+       expect(rig.account.signIns, isEmpty);
+@@ -322,7 +322,8 @@ void main() {
+       expect(rig.account.signIns, isEmpty);
+       rig.runtime.finish();
+       await frames(tester, 3);
+-      expect(rig.account.signIns, hasLength(1));
++      expect(find.byKey(const ValueKey('tokenworks-opening')), findsOneWidget);
++      expect(rig.account.signIns, isEmpty);
+       expect(rig.runtime.calls, contains('start'));
+     });
+
+@@ -332,7 +333,7 @@ void main() {
+       await chooseThisPhone(tester);
+       rig.runtime.unpack(0.5);
+       await pastAppearance(tester);
+-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
++      await tester.tap(find.byKey(const ValueKey('tokenworks-sign-in')));
+       await frames(tester);
+
+       for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+@@ -348,8 +349,9 @@ void main() {
+         tester.binding.handleAppLifecycleStateChanged(state);
+       }
+       await frames(tester, 3);
+-      expect(rig.account.signIns, hasLength(1));
+-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsNothing);
++      expect(find.byKey(const ValueKey('tokenworks-opening')), findsOneWidget);
++      expect(rig.account.signIns, isEmpty);
++      expect(find.text('就绪后自动打开词元工坊登录'), findsNothing);
+     });
+
+     testWidgets('取消 goes back to the ways in; back does too', (tester) async {
+@@ -358,18 +360,18 @@ void main() {
+       rig.runtime.unpack(0.5);
+       await pastAppearance(tester);
+
+-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
++      await tester.tap(find.byKey(const ValueKey('tokenworks-sign-in')));
+       await frames(tester);
+       await tester.tap(find.widgetWithText(OutlinedButton, '取消'));
+       await frames(tester);
+-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsNothing);
++      expect(find.text('就绪后自动打开词元工坊登录'), findsNothing);
+       expect(find.widgetWithText(OutlinedButton, '使用 API Key'), findsOneWidget);
+
+-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
++      await tester.tap(find.byKey(const ValueKey('tokenworks-sign-in')));
+       await frames(tester);
+       await tester.binding.handlePopRoute();
+       await frames(tester);
+-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsNothing);
++      expect(find.text('就绪后自动打开词元工坊登录'), findsNothing);
+
+       // Cancelled: the unpack finishing later starts no sign-in.
+       rig.runtime.finish();
+@@ -382,12 +384,12 @@ void main() {
+       await chooseThisPhone(tester);
+       rig.runtime.unpack(0.5);
+       await pastAppearance(tester);
+-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
++      await tester.tap(find.byKey(const ValueKey('tokenworks-sign-in')));
+       await frames(tester);
+
+       rig.runtime.fail();
+       await frames(tester, 8);
+-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsNothing);
++      expect(find.text('就绪后自动打开词元工坊登录'), findsNothing);
+       expect(find.byKey(const ValueKey('setup-status-sheet')), findsOneWidget);
+       expect(find.text('存储空间不足：需要约 862 MB，当前可用 600 MB'), findsOneWidget);
+       expect(rig.account.signIns, isEmpty);

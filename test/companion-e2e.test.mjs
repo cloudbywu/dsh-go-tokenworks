@@ -6,9 +6,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
+import { setTimeout as delay } from 'node:timers/promises'
+import { remoteData } from '../lib/view.js'
 
-process.env.TOKENWORKS_MOBILE = process.env.TOKENWORKS_MOBILE || 'D:/files/tokenworks-mobile'
-const harnessModule = await import('file:///D:/files/tokenworks/edition/plugins/tokenworks-remote/test/helpers/harness.mjs')
+const root = process.env.TOKENWORKS_ROOT || path.resolve('..', 'tokenworks')
+process.env.TOKENWORKS_MOBILE ||= path.resolve(root, '..', 'tokenworks-mobile')
+const harnessModule = await import(pathToFileURL(path.join(root, 'edition/plugins/tokenworks-remote/test/helpers/harness.mjs')))
 const startHarness = harnessModule.startHarness
 const waitFor = harnessModule.waitFor
 import { FileStore } from '../lib/store.js'
@@ -18,6 +22,7 @@ function devAuth(harness) {
   const bootstrapUrl = harness.issuerBase + 'bootstrap'
   const auth = {
     bootstrapUrl,
+    allowInsecureHttp: true,
     signedIn: true,
     state: { bootstrap: null },
     async authorizedFetch(url, init = {}) {
@@ -78,6 +83,13 @@ test('companion client: hosts → enroll → ready → hello → prompt → appr
 
   await remote.openSession(sessionId)
   assert.ok(remote.snapshot().items.some((item) => item.kind === 'user-message'))
+  assert.equal(remote.isFollowing(sessionId), true)
+  const firstLink = remote.connection.connectionId
+  harness.dsh.session('prefetched').title = '后台读取'
+  const before = Object.keys(remote.connection.state.subscriptions)
+  await remote.readSession('prefetched', { prefetch: true, connectionId: firstLink })
+  assert.deepEqual(Object.keys(remote.connection.state.subscriptions), before)
+  assert.equal(remote.sessionId, sessionId)
 
   const answered = await remote.answerApproval(approval.id, 'reject')
   assert.equal(answered.outcome, 'rejected')
@@ -85,11 +97,46 @@ test('companion client: hosts → enroll → ready → hello → prompt → appr
 
   // Reconnect with the saved identity (auth path, no enrollment dialog).
   remote.disconnect()
+  const labels = Promise.withResolvers()
+  const execute = harness.companion.execute.bind(harness.companion)
+  harness.companion.execute = async (method, ...args) => {
+    if (method === 'workspaces.list') await labels.promise
+    return execute(method, ...args)
+  }
   await remote.connect(hostId)
   assert.equal(remote.snapshot().connected, true)
+  assert.ok(remote.snapshot().sessions.some((s) => s.id === sessionId))
+  await assert.rejects(remote.readSession(sessionId, { connectionId: firstLink }), { code: 'not-connected' })
+  const snapshot = await remote.readSession(sessionId, { prefetch: true })
+  assert.ok(snapshot.items.some((item) => item.kind === 'user-message' && item.text.includes('APPROVAL')))
+  assert.equal(remote.sessionId, null)
+  assert.deepEqual(remote.snapshot().workspaces, [])
+  labels.resolve()
+  await waitFor(() => remote.snapshot().workspaces.some((w) => w.id === workspaceId), 3000)
 
   await remote.prompt(sessionId, 'hello from dsh-go')
   await waitFor(() => remote.snapshot().sessions.some((s) => s.id === sessionId), 10000)
+
+  // The desktop publishes summaries for child sessions even though its
+  // sessions.list intentionally excludes them. Exercise the real watch path.
+  const list = harness.dsh.list.bind(harness.dsh)
+  harness.dsh.list = async () => (await list()).map((s) =>
+    s.sessionId === 'child' ? { ...s, parentSessionId: sessionId, origin: 'subagent' } : s)
+  harness.dsh.session('child')
+  let childVisible = false
+  const drop = remote.subscribe(() => {
+    if (remote.snapshot().sessions.some((s) => s.id === 'child')) childVisible = true
+  })
+  harness.companion.sessionEvent('updated', 'child')
+  harness.dsh.session('normal').title = '新会话'
+  harness.companion.sessionEvent('updated', 'normal')
+  await waitFor(() => remote.snapshot().sessions.some((s) => s.id === 'normal'), 10000)
+  drop()
+  assert.equal(childVisible, false)
+  assert.ok(remote.snapshot().sessions.some((s) => s.id === sessionId))
+  remote.connection.socket.close()
+  await waitFor(() => !remote.snapshot().connected, 3000)
+  await assert.rejects(remote.connection.request('sessions.list'), { code: 'connection-closed' })
 })
 
 test('companion client rejects a tampered host credential from the relay', async (t) => {
@@ -117,4 +164,75 @@ test('companion client rejects a tampered host credential from the relay', async
   const next = await remote.refreshHosts()
   assert.equal(next.length, 0)
   assert.ok(remote.lastError)
+})
+
+test('prefetch/follow ownership, retry identity, lost trust and late host reads', { timeout: 30000 }, async (t) => {
+  const harness = await startHarness({ stepMs: 30 })
+  t.after(() => harness.close())
+  const auth = devAuth(harness)
+  const { remote: config } = await (await auth.authorizedFetch(auth.bootstrapUrl)).json()
+  auth.state.bootstrap = { remote: {
+    relayUrl: config.relay_url, credentialIssuer: config.credential_issuer, credentialJwksUrl: config.credential_jwks_url,
+  } }
+  const remote = new TokenWorksRemote({ auth, store: { read() {}, write() {} } })
+  t.after(() => remote.dispose())
+  const [{hostId}] = await remote.refreshHosts()
+  const enroll = async allow => {
+    const pending = remote.beginEnroll(hostId)
+    await waitFor(() => harness.remote.enrollmentRequest(), 5000)
+    await pending
+    await harness.remote.decideEnrollment(deviceIdFor(remote.secrets.identities[hostId]), allow)
+    await waitFor(() => allow ? !!remote.activeHostId : remote.connection.closed, 5000)
+  }
+  await enroll(false)
+  assert.equal(remote.snapshot().pairing, null)
+  assert.equal(remoteData(remote.snapshot(), 'zh-CN').actions[0].action, 'begin-enroll')
+  await enroll(true)
+  const link = remote.connection
+  const id = await harness.dsh.create()
+  const read = harness.dsh.readLog.bind(harness.dsh)
+  const start = Promise.withResolvers(), gate = Promise.withResolvers()
+  harness.dsh.readLog = async (s, opts) => {
+    if (s === id) { start.resolve(); await gate.promise }
+    return read(s, opts)
+  }
+  const cold = remote.readSession(id, { prefetch: true })
+  await start.promise
+  const live = remote.readSession(id, { lease: 'route' })
+  await delay(40)
+  gate.resolve()
+  await Promise.all([cold, live])
+  assert.equal(harness.dsh.session(id).followers.size, 1)
+  await remote.selectSessionModel(id, link.connectionId, link.models[0].id)
+  const image = { name: 'tiny.png', mediaType: 'image/png', width: 1, height: 1,
+    data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' }
+  const operation = randomUUID()
+  await remote.prompt(id, 'STEPS:0 receipt', operation, image)
+  await remote.prompt(id, 'STEPS:0 receipt', operation, image)
+  await waitFor(() => remote.snapshot().items.some(it => it.kind === 'assistant-message'), 5000)
+  assert.equal(harness.dsh.prompts.length, 1)
+  await remote.releaseSession(id, link.connectionId, 'old-route')
+  assert.ok(remote.isFollowing(id))
+  await remote.releaseSession(id, link.connectionId, 'route')
+  assert.equal(harness.dsh.session(id).followers.size, 0)
+  assert.equal(link.state.items[id], undefined)
+  await harness.remote.removeDevice(deviceIdFor(remote.secrets.identities[hostId]))
+  await waitFor(() => !remote.snapshot().connected, 5000)
+  const [host] = await remote.refreshHosts()
+  assert.equal(host.trusted, false)
+  assert.equal(remoteData(remote.snapshot(), 'zh-CN').actions[0].action, 'begin-enroll')
+  const fetcher = remote.fetchImpl
+  const received = Promise.withResolvers(), release = Promise.withResolvers()
+  remote.fetchImpl = async (url, init) => {
+    const result = await fetcher(url, init)
+    if (String(url).endsWith('v1/hosts')) { received.resolve(); await release.promise }
+    return result
+  }
+  const refresh = remote.refreshHosts()
+  await received.promise
+  auth.signedIn = false
+  remote.resetForSignOut()
+  release.resolve()
+  await refresh
+  assert.deepEqual(remote.state.hosts, [])
 })

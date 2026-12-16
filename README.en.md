@@ -17,7 +17,7 @@ dsh-go's **native chat UI**.
   bundled iWAN host runtime, session-source HTTP routes).
 - `dsh-go-patch/` — a source diff locked to dsh-go v1.9.2 (commit
   `a043d6df6afbe773ac643c2e166096b5beec5675`): the remote session-source API, routes,
-  dsh_client methods, the 「远程会话」 drawer section, and the native RemoteSessionPage.
+  dsh_client methods, the 「远程会话」 drawer section, and the standard ChatScreen and ChatList.
 - `vendor/` — third-party runtimes with their licenses.
 - `docs/` — details, verification log, third-party notices, publishing notes.
 
@@ -65,15 +65,23 @@ dsh-go → All features → 词元远程 → refresh → pick the computer → r
 6-digit code on the desktop → Trust. Connected workspaces/sessions then show up in the
 conversation drawer with the 远程 tag.
 
+In the current source build, signing in to remote access or restoring a login at engine startup
+connects to a trusted online desktop when available. Tap 「远程」 in a conversation to manage
+the connection. When disconnected, tap 「点此连接远程端」 in the drawer or conversation to
+open the remote panel. First-time pairing still requires desktop confirmation.
+
+The app syncs the latest 30 items of recent conversations at startup. Opening a chat reads
+the saved page first, then follows the desktop. Scroll up to fetch older messages. History
+stays in the app's private SQLite database across disconnects, logout and restarts, separated
+by account and desktop. Clearing app data or uninstalling removes the database.
+
 ## Known limitations
 
-- Remote sessions fetch only the latest 30 items; no history paging.
-- The companion protocol does not translate reasoning; session-source does not yet map
-  approvals/questions or turn statistics.
-- Tool input/output enrichment is implemented but was not successfully reloaded on the test
-  device yet; without it, tool rows fall back to `tool · <title>` with a description-only
-  argument panel.
-- Manual remote connection only (no auto-reconnect/push).
+- All 50 exported conversations are accessible. One PNG, JPEG or WebP can accompany a message. The model picker uses the desktop catalog.
+- The desktop remains authoritative for approvals and questions. Elevation, incomplete approval details and desktop-only requests require desktop review.
+- The current companion protocol does not export full reasoning, turn statistics, branching or arbitrary files. Truncated tool data is marked as an excerpt.
+- Manual disconnect persists until you reconnect, sign in again, or restart the engine.
+  There is no continuous background retry after a dropped connection.
 - iWAN only ships a host runtime plus the native login step in the panel (no web settings UI).
 - Secret keys live in 0600 files in the app-private PRoot directory (no Android Keystore).
 - The adapter declares text input only; `openai-responses` models are skipped.
@@ -82,8 +90,8 @@ conversation drawer with the 远程 tag.
 ## Development
 
 ```sh
-node --test test/auth.test.mjs test/adapter.test.mjs test/remote-unit.test.mjs
-node --test test/*.test.mjs   # all 14; companion-e2e needs local TokenWorks sources/relay
+npm run test:unit
+node --test test/*.test.mjs   # companion-e2e needs local TokenWorks sources/relay
 npm pack
 git clone https://github.com/ccch1mneyyy/dsh-go && cd dsh-go
 git checkout a043d6df6afbe773ac643c2e166096b5beec5675

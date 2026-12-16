@@ -11,7 +11,7 @@ import { TokenWorksGatewayAdapter } from '../lib/adapter.js'
 async function loggedIn(t) {
   const school = await createFakeSchool()
   t.after(() => school.close())
-  const auth = new TokenWorksAuth({ store: new FileStore({ dir: mkdtempSync(path.join(os.tmpdir(), 'tw-adapter-')) }), issuer: school.issuer, bootstrapUrl: school.bootstrapUrl })
+  const auth = new TokenWorksAuth({ store: new FileStore({ dir: mkdtempSync(path.join(os.tmpdir(), 'tw-adapter-')) }), allowInsecureHttp: true, issuer: school.issuer, bootstrapUrl: school.bootstrapUrl })
   t.after(() => auth.dispose())
   await auth.beginLogin()
   school.approve()

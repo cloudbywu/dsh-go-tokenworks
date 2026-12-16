@@ -1,13 +1,23 @@
 # dsh-go 远程会话来源补丁
 
 > 锁定 dsh-go **v1.9.2** 源码提交 `a043d6df6afbe773ac643c2e166096b5beec5675`（tag `v1.9.2`，2026-12-13），
-> 这里只有对它的差量：`0001-remote-session-source.patch`（5 个文件，+713/−4）。
+> 远程会话补丁 `0001-remote-session-source.patch` 包含 20 个文件，涉及原生会话、持久化、SDK 和回归测试。当前本地构建为 `1797263015`，运行环境后缀为 `-tw11`。
+
+## 当前构建
+
+从干净的锁定基线依次应用 0001 和 0002。两份补丁配套使用，0002 包含词元引导、远程会话的中英文源文案及按源文件生成的本地化产物。生成后重复执行 `python tool/l10n_merge.py` 不应改变任何文案。SDK 使用 `node scripts/gen-types.mjs` 和 `node scripts/sync-skill.mjs` 同步类型与内置工具。
+
+## 远程连接状态
+
+登录远程身份或引擎恢复登录时，插件会刷新电脑列表并尝试连接已信任且在线的电脑。断开后，抽屉和会话页显示「未连接」及「点此连接远程端」。会话页会隐藏输入框，重连后重新加载会话。点击右上角「远程」可直接管理连接。
+
+当桌面推送会话摘要时，插件以桌面的顶层会话列表为准，避免把子代理当成独立会话。已连接但没有会话时，抽屉显示「暂无远程会话」。
 
 ## 它做什么
 
 让 dsh-go 的**普通会话抽屉**里出现「远程会话」区块：
 
-- 插件通过引擎桥的 `ctx.dshGo.sessionSource(id, { title, list, open, prompt })` 注册一个**远程会话来源**；
+- 插件通过引擎桥的 `ctx.dshGo.sessionSource(id, { title, list, open, prompt, cancel, respond, release })` 注册一个**远程会话来源**；
 - App 拉取该来源导出的**工作区**和**会话**，在对话列表里按工作区分组显示，工作区行和每个会话行都带「远程」标签；
 - 点击远程会话进入**使用 dsh-go 原生对话界面**的页面：`ChatHeader`、`UserBubble`、`AssistantMessage`（`MarkdownBody` 渲染标题/列表/表格）、`ToolRow` / `ToolGroup`、`NoticeRow`、`Composer` 全部复用原版组件；仅数据源换成 session-source，而不是另写一套「移动版词元工坊」的简化气泡。标题栏仍带「远程」标签。底部输入框直接发消息（走 plugin 的 prompt → 词元工坊 companion 通道）。
 - 不再需要在插件自己的面板里浏览远程会话：面板只保留电脑连接/登录/iWAN 等管理操作。
@@ -19,12 +29,15 @@
 ```
 ctx.dshGo.sessionSource(id, {
   title: string,
-  list:  async () => ({ workspaces: [{id,title,path?}], sessions: [{id,workspaceId,title,state,updatedAt,preview?}] }),
-  open:  async (sessionId) => ({ title, workspaceId?, state?, items: [{
+  list:  async () => ({ connected: boolean, canPrefetch?, historyScope?, connectionId?, workspaces: [{id,title,path?}], sessions: [{id,workspaceId,title,state,updatedAt,preview?}] }),
+  open:  async (sessionId, { prefetch, beforeSeq?, connectionId? }) => ({ title, workspaceId?, state?, hasMore?, items: [{
     kind: 'user'|'assistant'|'tool'|'notice', text, time?, title?, id?, seq?, turnId?,
     streaming?, toolName?, callId?, status?: 'running'|'ok'|'error'|'denied',
     input?: {text, truncated?}, output?: {text, truncated?}, level?: 'info'|'warning'|'error' }] }),
-  prompt: async (sessionId, text) => void,
+  prompt: async (sessionId, text, connectionId?, requestId?, image?) => void,
+  release: async (sessionId, connectionId, lease) => void,
+  respond: async (sessionId, connectionId, reply) => void,
+  cancel: async (sessionId, connectionId?) => void,
 })
 ```
 
@@ -33,23 +46,28 @@ HTTP 路由（`createNativeRoutes`）：
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/dsh-go/v1/session-sources` | 已注册的来源：`{v, sources:[{pkg,id,title}]}` |
-| GET | `/dsh-go/v1/session-sources/list?pkg=&id=` | 工作区 + 会话 |
-| GET | `/dsh-go/v1/session-sources/open?pkg=&id=&session=` | 一个会话的最新消息 |
-| POST | `/dsh-go/v1/session-sources/prompt` | `{pkg,id,session,text}` → 发送 |
+| GET | `/dsh-go/v1/session-sources/list?pkg=&id=` | `connected` + 工作区 + 会话，仅显式 `false` 表示断开，兼容旧来源 |
+| GET | `/dsh-go/v1/session-sources/open?pkg=&id=&session=` | 最新消息，可用 `prefetch=1` 只读预取或 `beforeSeq` 获取历史页 |
+| POST | `/dsh-go/v1/session-sources/prompt` | `{pkg,id,session,connectionId,requestId,text,image?}` → 发送 |
+| POST | `/dsh-go/v1/session-sources/release` | 释放当前页面的实时订阅 |
+| POST | `/dsh-go/v1/session-sources/respond` | 单次审批、回答问题或切换模型 |
+| POST | `/dsh-go/v1/session-sources/cancel` | `{pkg,id,session,connectionId?}` → 停止当前回合 |
 
 `items` 的 `id/seq/time/turnId/streaming/toolName/callId/status/input/output/level` 是可选扩展（桥和插件路由都做同样的白名单/截断；input/output 最多 8000 字，带 `truncated`）。有这些字段时 App 把远程工具条目按原生 `ToolChatItem` 建模（工具名、状态、参数/结果、工具组），assistant 的 `streaming` 也能让原生流式状态生效；缺字段时退回用 `title` 的最小显示。
 
-所有跨边界的文本/数量都在桥里截断（会话 200、工作区 80、条目 300 条、文本 8000 字），未知 kind 会按 notice 显示。
+所有跨边界的文本/数量都在桥里截断（会话 200、工作区 80、条目 300 条、普通正文 1,048,576 码点、工具参数和输出 8,000 码点），未知 kind 会按 notice 显示。
 
 dsh_client 增加对应方法：`readDshGoSessionSources`、`readDshGoSessionSourceList`、
-`openDshGoRemoteSession`、`promptDshGoRemoteSession`。
+`openDshGoRemoteSession`、`promptDshGoRemoteSession`、`cancelDshGoRemoteSession`。
 
 ## 改动文件
 
 - `runtime/bridge/dsh-go-bridge/lib/native/core.js` — `sessionSource` 注册表（ctx.effect 生命周期）＋ service 方法。
 - `runtime/bridge/dsh-go-bridge/lib/native/routes.js` — `session-sources` 路由族。
-- `packages/dsh_client/lib/src/dsh_go_api.dart` — 4 个 client 方法。
-- `app/lib/ui/shell/remote_sessions_section.dart`（新增）— `RemoteSessionsSection`（抽屉区块）+ `RemoteSessionPage`（原生聊天界面：ChatHeader + 原生消息行 + Composer；把 item 转成 UserChatItem / AssistantChatItem / ToolChatItem / NoticeChatItem 后交给 `deriveRows`）。
+- `packages/dsh_client/lib/src/dsh_go_api.dart` — 会话来源客户端方法。
+- `app/lib/ui/shell/home_shell.dart` 启动 `state/remote_sessions.dart`，按更新时间同步列表中的近期会话，最多同时读取两个快照。
+- `app/lib/state/remote_history.dart` 将消息和页索引写到应用私有目录的 SQLite 数据库。分区键包含来源、远程账号和电脑标识的摘要以及会话 ID，旧记录长期保留。
+- `app/lib/ui/shell/remote_sessions_section.dart` 提供抽屉入口，在当前路由中用 `state/remote_chat.dart` 的控制器接管数据读写。原版 `ui/chat/chat_screen.dart` 和 `chat_list.dart` 负责页面、布局、消息和交互。
 - `app/lib/ui/shell/sessions_drawer.dart` — 在 `DrawerConversationList` 上方插入该区块（ConstrainedBox 300 高，区块内可滚动）。
 
 ## 应用 / 编译
@@ -58,6 +76,7 @@ dsh_client 增加对应方法：`readDshGoSessionSources`、`readDshGoSessionSou
 git clone https://github.com/ccch1mneyyy/dsh-go && cd dsh-go
 git checkout a043d6df6afbe773ac643c2e166096b5beec5675
 git apply dsh-go-patch/0001-remote-session-source.patch
+git apply dsh-go-patch/0002-ustc-onboarding.patch
 cd app && flutter pub get
 
 # 需要和 CI 一致的 Flutter 3.47.7（Dart 3.13.4；3.47.1 的 Dart 3.13.1 不满足 pubspec 的 ^3.13.4）
@@ -75,7 +94,17 @@ flutter build apk --release --flavor arm64 --target-platform android-arm64 \
   `kotlin.incremental=false`（本机环境设置，不是补丁的一部分）。
 - 没有官方签名密钥时 Flutter 用 debug 签名，只能卸载旧 App 后安装（App 数据会清空）。
 
-## 补丁 APK 已内置插件（2026-12-15 晚）
+## 更新已内置词元插件的 Android 运行环境
+
+在已应用补丁、已有 `-twN` 运行环境的 dsh-go 构建目录上，先从插件仓库运行以下命令，再构建 APK。示例将旧版更新到 `-tw11`，后续构建请递增后缀。
+
+```sh
+python scripts/update-bundled-runtime.py ../dsh-Go-1.9.0 tw11
+```
+
+脚本用于更新已内置插件的运行环境。首次构建需要先取得带词元插件的基包，不能直接对未内置插件的上游 rootfs 执行。输入与输出的摘要见锁文件。替换期间保留旧包，清单更新失败时自动回滚，进程中断后重新运行会按清单恢复。脚本需要 Python 3.11 或更新版本，会原地更新 `runtime/out/arm64-v8a/assets/runtime`。它同步插件 `lib/*.js`（含独立 HTTP 路由）和桥的 `native/core.js`、`native/routes.js`，并校验旧包、重算清单。只更新桥的路由会让插件自带的 HTTP 路由继续返回旧格式。
+
+## 初版内置插件 APK（2026-12-15 晚）
 
 `dsh-go-1.9.2-arm64-remote-session-source.apk`（versionCode `1797263001`）在 rootfs 里内置了
 `dsh-go-tokenworks 0.1.0`，首启即可用，不必「从本地导入」tgz：
@@ -95,11 +124,11 @@ flutter build apk --release --flavor arm64 --target-platform android-arm64 \
 ## 首启页：科大统一身份认证 → 可选 ustc-iwan（`0002-ustc-onboarding.patch`）
 
 在 `0001-remote-session-source.patch` 之后应用 `0002-ustc-onboarding.patch`（同一 dsh-go v1.9.2 基线，
-6 个文件）：首启第 5 步从「连接 DeepSeek」改为 **「连接中国科大 · 词元计划」**：
+11 个文件）：首启第 5 步从「连接 DeepSeek」改为 **「连接中国科大 · 词元计划」**：
 
 - `app/lib/ui/onboarding/connect_page.dart`：主按钮不再调用 DeepSeek account signIn，而是等待内嵌
   `dsh-go-tokenworks` 的 `tw-main` native panel 出现后打开它（OIDC 设备码登录）；通过面板的
-  `accountLine` 结合 `nativeSurfaceProvider` 监听确认登录成功；成功后显示 **「登录 ustc-iwan 吗？」**
+  `signedIn`、`modelsReady` 结合 `nativeSurfaceProvider` 确认当前登录与模型可用状态；成功后显示 **「登录 ustc-iwan 吗？」**
   选择页：`登录 ustc-iwan` 重新打开词元工坊面板（里面点「开始 iWAN 登录」），`暂不，进入 DSH Go` 直接完成引导。
 - `app/lib/l10n/app_zh.arb` / `app_en.arb` 及 3 个 gen 文件：USTC 统一身份认证文案、iWAN 选择页文案。
 
@@ -133,7 +162,7 @@ flutter build apk --release --flavor arm64 --target-platform android-arm64 \
 
 ## 第二轮：远程对话改用 dsh-go 原生界面（2026-12-15）
 
-以前的 RemoteSessionPage 是自绘的简化列表（「工具 · 标题」、纯文本、自写 TextField），
+当时的 RemoteSessionPage 是自绘的简化列表（「工具 · 标题」、纯文本、自写 TextField），
 和「移动版词元工坊」的长相一样。现在：
 
 - 顶栏用原生 `ChatHeader`（标题 pill、状态点、`对话列表` 返回、右侧「远程」标签）；

@@ -8,32 +8,58 @@
   "tagObject": "283c79ea3f3c11bb2b8ad50a4c9cfad0105b175a",
   "baselineSnapshot": "846f7da9d48a78fbf9b089c1c7f07c6c3c6079e3",
   "patch": "0001-remote-session-source.patch",
-  "patchSha256": "c97b9c0d873a0b460f59744f860669332a607ef75e0180e8cb3c113d1105ee05",
-  "patchBytes": 35576,
+  "patchSha256": "293c200e6b4216df0711fa0a86f8bf125bc0fc31b7fba2c438ef3dee929cab59",
+  "patchBytes": 192719,
   "files": {
     "app/lib/ui/shell/sessions_drawer.dart": "modified",
     "app/lib/ui/shell/remote_sessions_section.dart": "added",
     "packages/dsh_client/lib/src/dsh_go_api.dart": "modified",
     "runtime/bridge/dsh-go-bridge/lib/native/core.js": "modified",
-    "runtime/bridge/dsh-go-bridge/lib/native/routes.js": "modified"
+    "runtime/bridge/dsh-go-bridge/lib/native/routes.js": "modified",
+    "runtime/tests/native-unit.test.mjs": "modified",
+    "docs/architecture.md": "modified",
+    "app/test/shell/remote_sessions_section_test.dart": "added",
+    "app/lib/ui/chat/chat_screen.dart": "modified",
+    "app/lib/ui/chat/chat_list.dart": "modified",
+    "app/lib/ui/shell/home_shell.dart": "modified",
+    "app/lib/state/remote_sessions.dart": "added",
+    "app/lib/state/remote_history.dart": "added",
+    "app/lib/state/remote_chat.dart": "added",
+    "sdk/plugin-kit/lib/testing.js": "modified",
+    "sdk/plugin-kit/scripts/types/index.d.ts.in": "modified",
+    "sdk/plugin-kit/scripts/types/testing.d.ts.in": "modified",
+    "sdk/plugin-kit/types/index.d.ts": "modified",
+    "sdk/plugin-kit/types/testing.d.ts": "modified",
+    "app/assets/skills/dsh-go-plugin/kit-lib-testing.js": "modified"
   },
   "build": {
     "flutter": "3.47.7",
     "dart": "3.13.5",
-    "command": "flutter build apk --release --flavor arm64 --target-platform android-arm64 --build-name 1.9.2 --build-number 1797263003 --dart-define=DSH_APP_VERSION=1.9.2+1797263003 --dart-define-from-file=../tooling/star-prompt-on.json",
-    "note": "Release build was signed with the debug key because no key.properties (official key) was available. Windows needed kotlin.incremental=false for Gradle to build; that setting is not part of this patch. This APK also carries dsh-go-tokenworks 0.1.0 inside the runtime rootfs (runtimeVersion suffix -tw1). The first-run connect page is changed to USTC unified-identity / Token Plan onboarding by 0002-ustc-onboarding.patch, followed by an opt-in ask for USTC iWAN login."
+    "command": "flutter build apk --no-pub --release --flavor arm64 --target-platform android-arm64 --build-name 1.9.2 --build-number 1797263015 --dart-define=DSH_APP_VERSION=1.9.2+1797263015 --dart-define-from-file=../tooling/star-prompt-on.json",
+    "note": "Release build was signed with the debug key because no key.properties (official key) was available. Windows needed kotlin.incremental=false for Gradle to build; that setting is not part of this patch. This APK also carries dsh-go-tokenworks 0.1.0 inside the runtime rootfs (runtimeVersion suffix -tw11). The first-run connect page is changed to USTC unified-identity / Token Plan onboarding by 0002-ustc-onboarding.patch, followed by an opt-in ask for USTC iWAN login.",
+    "runtimeVersion": "r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw11",
+    "rootfsSha256": "9ff3eae4493b6488d729c56a3a39652dbe586caf46c2567c09f0f04d36890fe7",
+    "runtimeInput": {
+      "runtimeVersion": "r16-dsh0.3.0-rc.1-node24.22.3-ubuntu24.04.5-421ad73774cb-tw10",
+      "rootfsSha256": "69904842f15bacf84fe793259bec91aa604783daa9f8ad11180000c1a2b2214a"
+    }
   },
   "onboarding": {
     "patch": "0002-ustc-onboarding.patch",
-    "patchSha256": "e1e861f8075abc4c8bed3ba4d800f834e78a42c3f0bde21f58b4ab2327c9923e",
-    "patchBytes": 22070,
+    "patchSha256": "42ec76088fa2c8f9845660f60f611fe1b6732bab67d9c6387c211045b30b159b",
+    "patchBytes": 56366,
     "files": {
       "app/lib/ui/onboarding/connect_page.dart": "modified",
       "app/lib/l10n/app_zh.arb": "modified",
       "app/lib/l10n/app_en.arb": "modified",
       "app/lib/l10n/gen/app_localizations.dart": "modified",
       "app/lib/l10n/gen/app_localizations_zh.dart": "modified",
-      "app/lib/l10n/gen/app_localizations_en.dart": "modified"
+      "app/lib/l10n/gen/app_localizations_en.dart": "modified",
+      "app/lib/l10n/parts/setup_zh.arb": "modified",
+      "app/lib/l10n/parts/setup_en.arb": "modified",
+      "app/lib/l10n/parts/shell_zh.arb": "modified",
+      "app/lib/l10n/parts/shell_en.arb": "modified",
+      "app/test/onboarding/parallel_setup_test.dart": "modified"
     }
   }
 }

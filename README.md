@@ -14,7 +14,7 @@
 | 目录 | 内容 |
 | --- | --- |
 | `lib/` | dsh-go 插件：OIDC 设备码 + DPoP 登录、LLM 适配器、companion 远端客户端、iWAN 运行时、session-source HTTP 路由 |
-| `dsh-go-patch/` | 对 dsh-go v1.9.2 的锁定差量（patch + lock + 说明）：远程会话来源 API、session-source 路由、对话列表「远程会话」区、原生 RemoteSessionPage |
+| `dsh-go-patch/` | 对 dsh-go v1.9.2 的锁定差量（patch + lock + 说明），包括会话来源 API、启动同步、本地历史和原版 ChatScreen 接入 |
 | `vendor/` | 带许可证的第三方运行时：@cloudbywu/dsh-ustc-iwan 0.1.8、companion-protocol、channel-core |
 | `docs/` | [DETAIL.md](docs/DETAIL.md)、[VERIFICATION.md](docs/VERIFICATION.md)、[THIRD-PARTY.md](docs/THIRD-PARTY.md)、[PUBLISHING.md](docs/PUBLISHING.md) |
 
@@ -82,8 +82,8 @@ git apply <本仓库>/dsh-go-patch/0002-ustc-onboarding.patch
 cd app
 flutter pub get
 flutter build apk --release --flavor arm64 --target-platform android-arm64 \
-  --build-name 1.9.2 --build-number 1797263003 \
-  --dart-define=DSH_APP_VERSION=1.9.2+1797263003 \
+  --build-name 1.9.2 --build-number 1797263015 \
+  --dart-define=DSH_APP_VERSION=1.9.2+1797263015 \
   --dart-define-from-file=../tooling/star-prompt-on.json
 ```
 
@@ -103,21 +103,27 @@ dsh-go commit `a043d6df6afbe773ac643c2e166096b5beec5675`（tag v1.9.2）。
 ### 4. 连接 TokenWorks 电脑（远程会话）
 
 1. 电脑上的 TokenWorks：设置 → 远程控制 → 允许手机 App 远程控制；并与手机登录同一个学校账号。
-2. 手机 dsh-go：「全部功能」→「词元远程」→ 刷新电脑列表 → 点电脑 → 「请求信任」。
+2. 在当前源码构建的 App 中，打开「对话列表」→「远程会话」→「点此连接远程端」，也可以从「全部功能」进入「词元远程」。登录远程身份后，选择电脑并点「请求信任」。
 3. 电脑上弹出确认框，核对 6 位核对码后点「信任」。
 4. 连上后打开「对话列表」：顶部是「远程会话」区，按工作区分组；工作区行带「远程」+ 路径，
    每个会话行也带「远程」。点一条会话，就是用 dsh-go 原生聊天界面打开的远程会话。
-5. 在面板里「断开连接」；在电脑上移除本机后需要重新请求信任。
+5. 点击会话页右上角「远程」可管理连接。断开后，抽屉和会话页都会显示「未连接」和「点此连接远程端」。重新连接后可继续当前会话。
+
+登录远程身份或重启引擎恢复登录时，插件会尝试连接已信任且在线的电脑。首次配对仍需在电脑上确认。手动断开后，当前引擎不会因刷新配置而立即重连。
+
+启动后，应用会为桌面导出的近期会话同步最近 30 条记录。点击时直接进入原版 `ChatScreen`，先显示本地消息，再跟进桌面更新。上滑按需读取早期消息。记录长期保存在 App 私有目录的 `remote-sessions.sqlite`，按账号和电脑分隔。断开、退出账号和重启都会保留已同步的记录，清除应用数据或卸载会删除记录。
+
+新版本的远程会话页可以从右上角切换桌面模型，输入区的图片按钮可发送单张 PNG、JPEG 或 WebP。支持单次审批、拒绝和回答问题。需要在电脑处理的请求会有提示。桌面端必须允许相应操作。
+
+发送结果未知时，相同内容重试会沿用原操作编号。消息超出桌面上限时会保留草稿。每次同步按远程账号、电脑与会话隔离，磁盘历史不会定期清理。
 
 ## 已知边界
 
-- **远程会话只取最近 30 条**；没有历史分页。
-- companion 协议不翻译思考过程（reasoning），也没有本机那样的回合统计（用时、步数、tokens）；
-  **审批/提问卡片还没映射**到 session-source。
-- 远程会话的工具行依赖插件传 `toolName` / `status` / `input` / `output` 等字段；字段缺失时会退回
-  最小显示（动词为 `tool`，参数只有 description）。相关字段透传已实现，但真机上尚未成功重载新插件验证。
+- 桌面列表导出最近 50 个会话，同一工作区可滚动查看全部已导出会话。首次同步和获取更早的消息需要网络。
+- 当前 companion 协议不提供完整的思考过程、分支复制、通用文件上传及本机回合统计。图片大小以连接时协商的上限为准。
+- 桌面限定、涉及提权或详情不完整的审批须在电脑处理。工具输入或输出被桌面裁短时，客户端会显示摘录标记。
 - dsh-go 设置 → 模型 页的渠道计数不统计插件 provider（见上）。
-- 远程控制是手动连接，没有自动重连或推送。
+- 连接意外中断后可从「点此连接远程端」重连。没有后台持续重试。
 - iWAN 只带 Host 运行时 + 面板里的原生登录步骤，没有独立的网页设置卡片。
 - 插件在 Android PRoot 内没有 Android Keystore，私钥以 0600 文件存在 App 私有目录。
 - 适配器只声明 text 输入；`api` 为 `openai-responses` 的模型会被跳过。
@@ -135,12 +141,12 @@ dsh-go commit `a043d6df6afbe773ac643c2e166096b5beec5675`（tag v1.9.2）。
 ## 开发与测试
 
 ```sh
-node --test test/auth.test.mjs test/adapter.test.mjs test/remote-unit.test.mjs   # 单元测试（无需外部仓库）
-node --test test/*.test.mjs   # 全量 14 项；companion-e2e 需要本地 TokenWorks 源码 + server/relay
+npm run test:unit             # 单元测试（无需外部仓库）
+node --test test/*.test.mjs   # companion-e2e 需要本地 TokenWorks 源码 + server/relay
 npm pack                      # 生成 dsh-go-tokenworks-0.1.0.tgz
 ```
 
-`test/companion-e2e.test.mjs` 通过 `TOKENWORKS_MOBILE` 等环境变量指向本地的 tokenworks-mobile
+`test/companion-e2e.test.mjs` 通过 `TOKENWORKS_ROOT`、`TOKENWORKS_MOBILE` 环境变量指向本地的 tokenworks-mobile
 与 tokenworks 源码（需要先构建其 server/relay）。
 插件 kit 检查：`node <dsh-go>/sdk/plugin-kit/bin/check.mjs . --load`。
 
