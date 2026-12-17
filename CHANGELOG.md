@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-17 · Remote workspaces and DSH Go 2.1 Hive
+
+- Create desktop conversations from the panel or ACP and save workspace, model and visibility per account and computer.
+- Support DSH Go 2.1 Hive seat creation, peer replies, assigned task results and interactive remote approval decisions.
+- Report real session and workspace errors instead of a misleading login prompt. Keep DSH Go 2.0 compatibility.
+
+- Show the source in remote model choices across the plugin panel and ACP. Keep the full route ID for model changes.
+- Show subagent task cards on the current panel page and readable tool summaries in native chat. Recognize both direct tools and batches delegated through `run_code`. Keep child sessions out of the main catalog.
+
 ## 0.3.1 — 2026-12-17 · Public npm distribution
 
 - Prepare `dsh-go-tokenworks` for the public npm registry and add DSH plugin discovery keywords.

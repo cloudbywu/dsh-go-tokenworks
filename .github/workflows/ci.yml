@@ -13,11 +13,24 @@ permissions:
 jobs:
   standalone:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: '2.0.0'
+            revision: '1d00824abdc13aaec5f3e96c2fbe6e873042e27c'
+            node: 24
+          - host: '2.1.0'
+            revision: '605d8742fd3441e8242e39ae1f65b8e4abe0f572'
+            node: 24
+          - host: '2.1.0'
+            revision: '605d8742fd3441e8242e39ae1f65b8e4abe0f572'
+            node: '22.24.0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       - name: Run unit tests
         run: npm run test:unit
       - name: Pack the standalone plugin
@@ -29,10 +42,10 @@ jobs:
           npm run pack:plugin
           mkdir -p "$RUNNER_TEMP/tokenworks"
           tar -xzf "dist/v$version/dsh-go-tokenworks-$version.tgz" -C "$RUNNER_TEMP/tokenworks"
-      - name: Check the archive on stock DSH Go 2.0.0
+      - name: Check the archive on stock DSH Go ${{ matrix.host }}
         env:
           DSH_STOCK_ROOT: ${{ runner.temp }}/dsh-go
-          DSH_REVISION: 1d00824abdc13aaec5f3e96c2fbe6e873042e27c
+          DSH_REVISION: ${{ matrix.revision }}
         run: |
           git init "$DSH_STOCK_ROOT"
           git -C "$DSH_STOCK_ROOT" fetch --depth=1 https://github.com/ccch1mneyyy/dsh-Go.git "$DSH_REVISION"

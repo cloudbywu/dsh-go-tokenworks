@@ -33,6 +33,7 @@ for (const path of included) {
   }
 }
 for (const path of [...metadata, 'lib/index.js', 'lib/remote-panel.js', 'lib/remote-library.js',
+  'lib/remote-models.js', 'lib/subagent-tasks.js', 'lib/workspace-menu.js', 'lib/hive-work.js',
   'lib/acp.js', 'lib/acp-stdio.js', 'lib/remote-image.js', 'vendor/channel-core/tokenworks_channel_core_bg.wasm',
   'vendor/channel-core/LICENSE', 'vendor/companion-protocol/LICENSE', 'vendor/dsh-ustc-iwan/LICENSE']) {
   if (!included.has(path)) throw new Error('Missing plugin file: ' + path)

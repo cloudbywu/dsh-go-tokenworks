@@ -1,6 +1,8 @@
 # dsh-go-tokenworks
 
-TokenWorks 0.3.1 is a standalone community plugin for [DSH Go 2.0.0](https://github.com/ccch1mneyyy/dsh-Go). One TGZ provides university sign-in, the model gateway, iWAN, desktop conversations and optional native chat via a custom ACP agent. No application build is required. Use only accounts, computers and services you are authorized to access.
+TokenWorks is a standalone community plugin for [DSH Go 2.0.0 and 2.1.0](https://github.com/ccch1mneyyy/dsh-Go). One TGZ provides university sign-in, the model gateway, iWAN, desktop conversations and optional native chat via a custom ACP agent. No application build is required. Use only accounts, computers and services you are authorized to access.
+
+Version 0.4.0 supports remote session creation and DSH Go 2.1 Hive, adds provider names to remote model choices, and summarizes subagent tasks reported by the parent conversation. The desktop does not export child transcripts.
 
 **From v0.3.0 onward, this project maintains the standalone plugin and ships one TGZ per release. APK distribution has ended.** Get the host app from [DSH Go upstream](https://github.com/ccch1mneyyy/dsh-Go/releases).
 
@@ -8,19 +10,25 @@ TokenWorks 0.3.1 is a standalone community plugin for [DSH Go 2.0.0](https://git
 
 The [npm package](https://www.npmjs.com/package/dsh-go-tokenworks) and GitHub Release use the same TGZ. DSH Go indexes plugins separately. If your chosen catalog does not list the plugin yet, use the local import steps below.
 
-1. [Download dsh-go-tokenworks-0.3.1.tgz](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.3.1/dsh-go-tokenworks-0.3.1.tgz). Keep it compressed. The [release page](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.3.1) includes the SHA-256 digest.
-2. Choose All features → Plugins → Installed → Import locally. Install and enable the TGZ. Restart the engine once active tasks finish.
+1. [Download dsh-go-tokenworks-0.4.0.tgz](https://github.com/cloudbywu/dsh-go-tokenworks/releases/download/v0.4.0/dsh-go-tokenworks-0.4.0.tgz). Keep it compressed. The [release page](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.4.0) includes the SHA-256 digest.
+2. On Android, choose All features → Plugins → Installed → Import locally. Install and enable the TGZ. Restart the engine once active tasks finish.
 3. Use TokenWorks to sign in and choose the university provider in the chat model picker. The remote mobile identity has its own sign-in.
 4. Enable mobile remote access on the TokenWorks desktop. In the Remote PC panel, sign in to the same account, select your computer, request trust and verify the six-digit code on the desktop.
 5. Open an existing session in the panel. You can page through history, send a message, switch models, stop a turn or handle simple requests. A single PNG, JPEG or WebP is supported when both peers offer images. The panel form accepts up to 2,000 characters within the host's 4 KiB submission limit.
 
-DSH Go 2.0.0 refuses a local import if the package name already exists. A previous manually installed TGZ must be removed through plugin management first. The community APK bundles an older copy. Keep that installation intact to preserve private data. The TGZ cannot replace that bundled copy in place or migrate history between apps.
+DSH Go 2.0 and 2.1 refuse a local import if the package name already exists. A previous manually installed TGZ must be removed through plugin management first. The community APK bundles an older copy. Keep that installation intact to preserve private data. The TGZ cannot replace that bundled copy in place or migrate history between apps.
 
 ## Optional native chat
 
-With a trusted computer connected, use **Copy ACP** in the remote panel. In DSH Go on the same host, choose Agent engine → Manage agents → Custom agents → Add agent, name it TokenWorks and paste the entire command. Select that agent in the engine picker to see its own session list. Resume an existing conversation for native history replay, tool rows and message entry. Create new sessions on the desktop. Use the panel or desktop for pending requests. Disable the connector in the panel when no longer needed. If the installation moves, copy a fresh command.
+With a trusted computer connected, use **Copy ACP** in the remote panel. In DSH Go on the same host, choose Agent engine → Manage agents → Custom agents → Add agent, name it TokenWorks and paste the entire command. Select that agent in the engine picker to see its own session list. Resume an existing conversation for native history replay, tool rows and message entry. Use the remote panel to create a desktop conversation in a chosen workspace. Set a default workspace, initial model and ACP access scope before using New chat or Hive. The settings are scoped to the desktop and account. Use the panel or desktop for pending requests. Disable the connector in the panel when no longer needed. If the installation moves, copy a fresh command.
 
 The connector is opt-in, listens only on a random loopback port and authenticates both processes using a private, per-engine secret. No credentials are copied to the clipboard. The plugin leaves custom Agent configuration entirely under user control.
+
+## DSH Go 2.1 Hive
+
+The plugin can receive questions in existing conversations or create independent seats, answer a group and return work assigned to its seat via the matching DSH Go 2.1.0 peers helper. Remote models do not get unrestricted access to the host MCP server. Ordinary approvals can be decided once or rejected, with privileged or incomplete requests left on the desktop.
+
+Other agents may read conversations opened in the host. Prefer the ACP-created conversations scope, or limit access to a single workspace. The plugin panel still has access to all sessions the desktop exports. Close previously opened sessions before changing scope. The host may retain cached messages.
 
 ## History
 
@@ -28,7 +36,7 @@ A trusted online computer reconnects on engine startup. A manual disconnect bloc
 
 ## Development
 
-Run `npm run pack:plugin` to package the release. Run `npm run test:unit` and `DSH_STOCK_ROOT=/path/to/dsh-go-2.0.0 npm run test:stock`. The full suite additionally uses local TokenWorks desktop and mobile checkouts and their test relay. The TGZ contains the plugin source and bundled dependencies.
+Run `npm run pack:plugin` to package the release. Run `npm run test:unit` and `DSH_STOCK_ROOT=/path/to/dsh-go-2.1.0 npm run test:stock`. The full suite additionally uses local TokenWorks desktop and mobile checkouts and their test relay. The TGZ contains the plugin source and bundled dependencies.
 
 [Community release v0.2.0](https://github.com/cloudbywu/dsh-go-tokenworks/releases/tag/v0.2.0) was the last APK release. Its [source](https://github.com/cloudbywu/dsh-go-tokenworks/tree/v0.2.0) and release files remain available for existing users.
 

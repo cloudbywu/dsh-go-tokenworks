@@ -2,7 +2,7 @@
 // desktop bridge (fake DSH), using the harness from the TokenWorks repo.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -18,7 +18,7 @@ const waitFor = harnessModule.waitFor
 import { FileStore } from '../lib/store.js'
 import { TokenWorksRemote, deviceIdFor } from '../lib/companion.js'
 import { RemoteLibrary } from '../lib/remote-library.js'
-import { AcpPeer } from '../lib/acp.js'
+import { AcpBridge, AcpPeer } from '../lib/acp.js'
 
 function devAuth(harness) {
   const bootstrapUrl = harness.issuerBase + 'bootstrap'
@@ -180,6 +180,68 @@ test('ACP through the companion relay replays a cached turn and completes a new 
   assert.equal(harness.dsh.prompts.length, 2)
   remote.disconnect()
   await assert.rejects(peer.run('session/prompt', {sessionId:row.key, prompt:[{type:'text',text:'late'}]}))
+})
+
+const stockRoot = process.env.DSH_STOCK_ROOT || path.resolve('..','dsh-Go')
+const agents = path.join(stockRoot, 'runtime/agent-host/lib/agents')
+test('2.1 Hive through the real companion relay: blank sessions, team requests and a mandatory interactive decision',
+  {timeout:45000, skip:!existsSync(path.join(agents,'rooms.js'))}, async t => {
+  const {AgentHub} = await import(pathToFileURL(path.join(agents,'hub.js')))
+  const harness = await startHarness({stepMs:45})
+  const auth = devAuth(harness)
+  const {remote:config} = await (await auth.authorizedFetch(auth.bootstrapUrl)).json()
+  auth.state.account = {sub:'hive-test'}
+  auth.state.bootstrap = {remote:{relayUrl:config.relay_url, credentialIssuer:config.credential_issuer,
+    credentialJwksUrl:config.credential_jwks_url}}
+  const dir = mkdtempSync(path.join(tmpdir(),'tw-hive-e2e-'))
+  const store = new FileStore({dir})
+  const remote = new TokenWorksRemote({auth,store})
+  const library = new RemoteLibrary(remote,store)
+  const bridge = new AcpBridge(library,store)
+  const hub = new AgentHub({dataRoot:path.join(dir,'hub'),peers:[],maxLive:5})
+  t.after(async () => { await hub.dispose(); bridge.dispose(); library.dispose(); remote.dispose(); await harness.close() })
+  const list = harness.dsh.list.bind(harness.dsh)
+  harness.dsh.list = async () => (await list()).map(row=>({...row,blank:!row.projections.values.title}))
+  const [{hostId}] = await remote.refreshHosts()
+  const pending = remote.beginEnroll(hostId)
+  await waitFor(()=>harness.remote.enrollmentRequest(),5000)
+  await pending
+  await harness.remote.decideEnrollment(deviceIdFor(remote.secrets.identities[hostId]),true)
+  await waitFor(()=>!!remote.activeHostId && remote.workspaces.length,5000)
+  library.configure(remote.connection.connectionId,{workspaceId:remote.workspaces[0].id,access:'created'})
+  const [command,...args] = [...(await bridge.enable()).matchAll(/"([^"]+)"/g)].map(m=>m[1])
+  const {id} = await hub.addCustomAgent({label:'TokenWorks',command,args})
+  const {id:other} = await hub.addCustomAgent({label:'TokenWorks 2',command,args})
+  await hub.list({only:[id,other]})
+  const key = await hub.start({backendId:id,target:{kind:'create',cwd:dir}})
+  assert.deepEqual(await hub.sessions(id),[])
+  await hub.setMode(key,'bypassPermissions')
+  await hub.submit(key, {text:'STEPS:0 APPROVAL', clientMessageId:randomUUID()})
+  const ask = () => hub.peers.describe(key)?.asks?.[0]
+  await waitFor(()=>!!ask(),5000)
+  assert.equal(remote.snapshot().approvals.length,1)
+  assert.equal(ask().kind,'permission')
+  assert.ok(ask().text.includes('bash'))
+  assert.deepEqual(ask().options.map(o=>o.kind).sort(),['allow-once','reject'])
+  await hub.answerAsk(key,ask().id,{option:'reject'})
+  await waitFor(()=>!remote.snapshot().approvals.length && hub.peers.free(key),5000)
+  assert.equal(harness.dsh.prompts.length,1)
+  assert.equal((await hub.sessions(id)).length,1)
+  for (const each of [false,true]) {
+    const rid=await hub.rooms.open({title:'tw-test',agents:each ? [id,other] : [id],cwd:dir,each,text:'STEPS:0'})
+    const records=()=>[...hub.node.feed('t/'+rid).entries.values()].map(([,r])=>r)
+    await waitFor(()=>records().some(r=>r.trouble || (each ? r.finished : r.say && !r.start)),9000)
+    assert.ok(!records().some(r=>r.trouble), JSON.stringify(records().filter(r=>r.trouble)))
+    if (each) {
+      const done = records().filter(r=>r.change?.state === 'done')
+      assert.deepEqual(done.map(r=>r.change.result), ['完成了。','完成了。'])
+      assert.equal(new Set(done.map(r=>r.by)).size, 2)
+    }
+    assert.ok(records().some(r=>r.say?.includes('完成了。')))
+    await hub.rooms.stop({room:rid})
+  }
+  assert.equal(harness.dsh.prompts.length,5,'one approval test, one shared answer, two independent answers and a summary')
+  assert.equal(new Set(harness.dsh.prompts.map(p=>p.sessionId)).size,4)
 })
 
 test('companion client rejects a tampered host credential from the relay', async (t) => {
