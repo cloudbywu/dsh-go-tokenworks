@@ -1,6 +1,6 @@
 {
   "name": "dsh-go-tokenworks",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
@@ -54,7 +54,10 @@
       "en": "TokenWorks"
     },
     "icon": "school",
-    "capabilities": ["files"],
+    "capabilities": [
+      "files",
+      "hooks"
+    ],
     "contributes": {
       "composer.actions": [
         {
@@ -63,7 +66,11 @@
             "zh": "词元工坊",
             "en": "TokenWorks"
           },
-          "icon": "school"
+          "icon": "school",
+          "backends": [
+            "dsh",
+            "external"
+          ]
         },
         {
           "id": "tw-open-remote",
@@ -71,7 +78,11 @@
             "zh": "词元远程",
             "en": "Remote PC"
           },
-          "icon": "computer"
+          "icon": "computer",
+          "backends": [
+            "dsh",
+            "external"
+          ]
         }
       ],
       "composer.strip": [
@@ -79,7 +90,10 @@
           "id": "tw-status",
           "icon": "school",
           "text": "词元工坊",
-          "panel": "tw-main"
+          "backends": [
+            "dsh",
+            "external"
+          ]
         }
       ],
       "panels": [
@@ -94,7 +108,11 @@
             "features",
             "plugin"
           ],
-          "presentation": "page"
+          "presentation": "page",
+          "backends": [
+            "dsh",
+            "external"
+          ]
         },
         {
           "id": "tw-remote",
@@ -107,7 +125,192 @@
             "features",
             "plugin"
           ],
-          "presentation": "page"
+          "presentation": "page",
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        },
+        {
+          "id": "tw-activity",
+          "title": {
+            "zh": "词元任务与提醒",
+            "en": "Tasks & alerts"
+          },
+          "icon": "bell",
+          "placement": [
+            "features"
+          ],
+          "presentation": "page",
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        },
+        {
+          "id": "tw-options",
+          "title": {
+            "zh": "词元设置",
+            "en": "Preferences"
+          },
+          "icon": "settings",
+          "placement": [
+            "features"
+          ],
+          "presentation": "page",
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        }
+      ],
+      "drawer.shortcuts": [
+        {
+          "id": "tw-drawer",
+          "label": {
+            "zh": "词元远程",
+            "en": "Remote PC"
+          },
+          "icon": "computer",
+          "panel": "tw-remote",
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        }
+      ],
+      "chat.header.actions": [
+        {
+          "id": "tw-header",
+          "label": {
+            "zh": "词元远程",
+            "en": "PC"
+          },
+          "icon": "computer",
+          "panel": "tw-remote",
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        }
+      ],
+      "quickPanel.entries": [
+        {
+          "id": "tw-quick",
+          "label": {
+            "zh": "词元任务",
+            "en": "Tasks"
+          },
+          "icon": "bell",
+          "panel": "tw-activity",
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        }
+      ],
+      "settings.items": [
+        {
+          "id": "tw-auto",
+          "label": {
+            "zh": "自动连接词元电脑",
+            "en": "Auto-connect PC"
+          },
+          "icon": "computer",
+          "kind": "toggle",
+          "group": "plugins",
+          "defaultValue": true
+        },
+        {
+          "id": "tw-alert",
+          "label": {
+            "zh": "远程任务提醒",
+            "en": "Remote alerts"
+          },
+          "icon": "bell",
+          "kind": "toggle",
+          "group": "plugins",
+          "defaultValue": true
+        },
+        {
+          "id": "tw-config",
+          "label": {
+            "zh": "词元设置",
+            "en": "TokenWorks"
+          },
+          "icon": "settings",
+          "kind": "panel",
+          "group": "plugins",
+          "panel": "tw-options"
+        },
+        {
+          "id": "tw-manage",
+          "label": {
+            "zh": "管理词元远程",
+            "en": "Remote PC"
+          },
+          "icon": "folder",
+          "kind": "panel",
+          "group": "plugins",
+          "panel": "tw-remote"
+        }
+      ],
+      "composer.docks": [
+        {
+          "id": "tw-dock",
+          "title": {
+            "zh": "词元任务",
+            "en": "Remote tasks"
+          },
+          "collapsible": true,
+          "defaultCollapsed": true,
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        }
+      ],
+      "overview.cards": [
+        {
+          "id": "tw-overview",
+          "title": {
+            "zh": "词元远程",
+            "en": "TokenWorks PC"
+          },
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        }
+      ],
+      "composer.commands": [
+        {
+          "id": "tw-command",
+          "label": {
+            "zh": "词元远程",
+            "en": "Remote PC"
+          },
+          "icon": "computer",
+          "name": "tw",
+          "description": "管理电脑和远程会话",
+          "backends": [
+            "dsh",
+            "external"
+          ]
+        },
+        {
+          "id": "tw-tasks",
+          "label": {
+            "zh": "词元任务",
+            "en": "Tasks"
+          },
+          "icon": "bell",
+          "name": "twtasks",
+          "description": "查看任务进度和待办提醒",
+          "backends": [
+            "dsh",
+            "external"
+          ]
         }
       ]
     }

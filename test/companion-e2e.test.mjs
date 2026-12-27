@@ -18,6 +18,8 @@ const waitFor = harnessModule.waitFor
 import { FileStore } from '../lib/store.js'
 import { TokenWorksRemote, deviceIdFor } from '../lib/companion.js'
 import { RemoteLibrary } from '../lib/remote-library.js'
+import { RemoteRecovery } from '../lib/remote-recovery.js'
+import { RemoteActivity, loadPreferences } from '../lib/remote-activity.js'
 import { AcpBridge, AcpPeer } from '../lib/acp.js'
 
 function devAuth(harness) {
@@ -139,6 +141,22 @@ test('companion client: hosts → enroll → ready → hello → prompt → appr
   remote.connection.socket.close()
   await waitFor(() => !remote.snapshot().connected, 3000)
   await assert.rejects(remote.connection.request('sessions.list'), { code: 'connection-closed' })
+  remote.disconnect()
+  await assert.rejects(remote.unpair('another-host'), {code:'stale'})
+  const originalSocket = remote.WebSocketImpl
+  remote.WebSocketImpl = class extends EventTarget {
+    constructor() { super(); queueMicrotask(()=>this.dispatchEvent(new Event('close'))) }
+    close() {}
+  }
+  await assert.rejects(remote.unpair(hostId), {code:'unregister-failed'})
+  assert.equal(remote.secrets.identities[hostId], identity)
+  assert.equal(remote.host(hostId).trusted, true)
+  remote.WebSocketImpl = originalSocket
+  await remote.unpair(hostId)
+  assert.equal(remote.secrets.identities[hostId], undefined)
+  const [updated] = await remote.refreshHosts()
+  assert.equal(updated.trusted,false)
+  assert.ok(!updated.devices.some(d=>d.deviceId===deviceIdFor(identity)))
 })
 
 test('ACP through the companion relay replays a cached turn and completes a new turn exactly once', {timeout: 25000}, async t => {
@@ -169,6 +187,15 @@ test('ACP through the companion relay replays a cached turn and completes a new 
   await remote.connection.reconcileSessions()
   const row = library.catalog().find(r => r.id === sessionId)
   await waitFor(() => library.cached(row)?.items.some(i => i.text === '完成了。'), 5000)
+  const prefs = loadPreferences(store)
+  const recovery = new RemoteRecovery(remote, auth, prefs)
+  remote.selectHost(hostId)
+  const activity = new RemoteActivity(library,prefs,{recovery})
+  const webhooks = []
+  activity.fetch = async (_url, options) => { webhooks.push(JSON.parse(options.body).event); return new Response(null,{status:204}) }
+  activity.share(row.connectionId, {url:'https://example.invalid/test'})
+  t.after(() => { recovery.dispose();activity.dispose() })
+  assert.deepEqual(activity.alerts, [],'baseline history must not alert')
   await peer.run('session/load', { sessionId: row.key })
   assert.match(JSON.stringify(messages), /first turn/)
   messages.length = 0
@@ -178,7 +205,19 @@ test('ACP through the companion relay replays a cached turn and completes a new 
   assert.ok(updates.some(u => u.sessionUpdate === 'tool_call'))
   assert.equal(updates.filter(u => u.sessionUpdate === 'agent_message_chunk').map(u => u.content.text).join(''), '完成了。')
   assert.equal(harness.dsh.prompts.length, 2)
+  await waitFor(() => webhooks.includes('finished'), 3000)
+  recovery.delay=60
+  remote.connection.socket.close()
+  await waitFor(() => remote.connection?.connectionId !== row.connectionId && remote.activeHostId === hostId, 6000)
+  await remote.connection.reconcileSessions()
+  await delay(250)
+  assert.deepEqual(webhooks,['finished','offline','online'])
+  assert.equal(harness.dsh.prompts.length,2,'reconnection must not replay prompts')
+  recovery.reset(true)
   remote.disconnect()
+  recovery.foreground()
+  assert.equal(recovery.timer,null)
+  assert.equal(remote.connection,null)
   await assert.rejects(peer.run('session/prompt', {sessionId:row.key, prompt:[{type:'text',text:'late'}]}))
 })
 
@@ -200,6 +239,13 @@ test('2.1 Hive through the real companion relay: blank sessions, team requests a
   const bridge = new AcpBridge(library,store)
   const hub = new AgentHub({dataRoot:path.join(dir,'hub'),peers:[],maxLive:5})
   t.after(async () => { await hub.dispose(); bridge.dispose(); library.dispose(); remote.dispose(); await harness.close() })
+  const modern = existsSync(path.join(agents,'room-view.js'))
+  const chosen = new Map()
+  harness.dsh.modelCatalog = async () => ({groups:[
+    {id:'ustc-llm',name:'USTC',models:[{id:'flash',name:'DeepSeek-Flash'}]},
+    {id:'qoder',name:'Qoder',models:[{id:'flash',name:'DeepSeek-Flash'}]},
+  ]})
+  harness.dsh.selectModel = async (sid,provider,name) => { chosen.set(sid,provider+'/'+name) }
   const list = harness.dsh.list.bind(harness.dsh)
   harness.dsh.list = async () => (await list()).map(row=>({...row,blank:!row.projections.values.title}))
   const [{hostId}] = await remote.refreshHosts()
@@ -228,7 +274,11 @@ test('2.1 Hive through the real companion relay: blank sessions, team requests a
   assert.equal(harness.dsh.prompts.length,1)
   assert.equal((await hub.sessions(id)).length,1)
   for (const each of [false,true]) {
-    const rid=await hub.rooms.open({title:'tw-test',agents:each ? [id,other] : [id],cwd:dir,each,text:'STEPS:0'})
+    const seats = each && modern ? {members:[
+      {agent:id,name:'one',model:'qoder/flash'},
+      {agent:id,name:'two',model:'ustc-llm/flash'},
+    ]} : {agents:each ? [id,other] : [id]}
+    const rid=await hub.rooms.open({title:'tw-test',...seats,cwd:dir,each,text:'STEPS:0'})
     const records=()=>[...hub.node.feed('t/'+rid).entries.values()].map(([,r])=>r)
     await waitFor(()=>records().some(r=>r.trouble || (each ? r.finished : r.say && !r.start)),9000)
     assert.ok(!records().some(r=>r.trouble), JSON.stringify(records().filter(r=>r.trouble)))
@@ -236,6 +286,10 @@ test('2.1 Hive through the real companion relay: blank sessions, team requests a
       const done = records().filter(r=>r.change?.state === 'done')
       assert.deepEqual(done.map(r=>r.change.result), ['完成了。','完成了。'])
       assert.equal(new Set(done.map(r=>r.by)).size, 2)
+      if (modern) {
+        assert.deepEqual(done.map(r=>r.change.report?.summary), ['完成了。','完成了。'])
+        assert.deepEqual([...chosen.values()].sort(), ['qoder/flash','ustc-llm/flash'])
+      } else assert.ok(done.every(r=>!r.change.report))
     }
     assert.ok(records().some(r=>r.say?.includes('完成了。')))
     await hub.rooms.stop({room:rid})

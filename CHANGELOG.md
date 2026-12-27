@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.1 — 2026-12-27 · DSH Go 2.3.3 and multi-seat Hive
+
+This release includes the 0.5.0 preview features below.
+
+- Restore Hive task completion on 2.3.0–2.3.3 with the verified peers helper. Check ownership against the full board, accept incremental updates and attach bounded speaker reports.
+- Support multiple seats of one ACP engine with per-seat model selection, explicit host-folder mappings and reasoning levels when advertised. Keep independent launchers for 2.2.
+- Explain busy and device-limit pairing errors. Allow removal of this device's registration after a second confirmation and a matching relay receipt. Keep local history.
+- Separate in-flight history reads across turn transitions. Retry delayed final pages without resending prompts or duplicating completion alerts.
+- Exercise the stock 2.3.3 AgentHub, native seat addition, board results and the local TokenWorks relay. Add 2.3.3 to the Node 22 and 24 CI matrix.
+
+## 0.5.0 · Local preview
+
+- Add DSH Go 2.2 native and external agent entry points, settings, task views and lifecycle integration.
+- Add scoped task alerts, automatic connection recovery, optional HTTPS webhooks and read-only MCP counts.
+- Support separate ACP model launchers and verify both stable and preview Hive helpers.
+- Clear confirmed panel submissions without overwriting newer edits or losing failed drafts.
+
 ## 0.4.0 — 2026-12-17 · Remote workspaces and DSH Go 2.1 Hive
 
 - Create desktop conversations from the panel or ACP and save workspace, model and visibility per account and computer.

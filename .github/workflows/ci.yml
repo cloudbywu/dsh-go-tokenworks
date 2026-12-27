@@ -26,6 +26,18 @@ jobs:
           - host: '2.1.0'
             revision: '605d8742fd3441e8242e39ae1f65b8e4abe0f572'
             node: '22.24.0'
+          - host: '2.2.0'
+            revision: 'c6b58d342e640455e6832816eccff18d4b355525'
+            node: 24
+          - host: '2.2.0-run.2'
+            revision: '9e3c1e2ef990824d5272cf49e04a2ae84faefa9b'
+            node: 24
+          - host: '2.3.3'
+            revision: 'da15c4d81b3c56b58c070838898fcb7a3df33d73'
+            node: 24
+          - host: '2.3.3'
+            revision: 'da15c4d81b3c56b58c070838898fcb7a3df33d73'
+            node: '22.24.0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
